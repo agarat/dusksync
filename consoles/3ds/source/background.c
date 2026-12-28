@@ -64,7 +64,7 @@ static void report(const char *message)
 /* Three flashes of the notification light: green if it uploaded, red if it did not. */
 static void blink(bool ok)
 {
-	InfoLedPattern pattern = {.delay = 2, .smoothing = 1, .loopDelay = 0xFF}; /* steps of 1/8 s, only once */
+	InfoLedPattern pattern = {.delay = 4, .smoothing = 1, .loopDelay = 0xFF}; /* steps of 1/4 s, only once */
 	for (int flash = 0; flash < 3; flash++)
 		memset((ok ? pattern.greenPattern : pattern.redPattern) + flash * 6, 0xFF, 3);
 	if (R_FAILED(mcuHwcInit())) return;

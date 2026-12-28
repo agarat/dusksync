@@ -27,13 +27,16 @@ wii() {
 	sed "s/@VERSION@/$version/" consoles/wii/meta.xml > $out/meta.xml
 }
 
+# Raise it in every release: it is how the 3DS tells an update from the version that it has.
+title_version=1025
+
 ds() {
 	run consoles/3ds $ARM "make clean && make -j4 VERSION=$version"
 	run consoles/3ds ubuntu:24.04 'PATH=$PATH:/w/build/tools; bannertool makebanner -i banner.png -a sound.wav -o build/banner.bnr &&
-		makerom -f cia -o build/dusksync.cia -target t -exefslogo -rsf app.rsf -elf app.elf -icon app.smdh -banner build/banner.bnr &&
+		makerom -f cia -o build/dusksync.cia -target t -exefslogo -rsf app.rsf -elf app.elf -icon app.smdh -banner build/banner.bnr -ver '$title_version' &&
 		makerom -f ncch -o build/background.cxi -target t -exefslogo -rsf background.rsf -elf background.elf'
 	python3 consoles/3ds/encrypt.py consoles/3ds/build/background.cxi
-	run consoles/3ds ubuntu:24.04 '../../build/tools/makerom -f cia -o build/dusksync-background.cia -target t -ignoresign -content build/background.cxi:0:0'
+	run consoles/3ds ubuntu:24.04 '../../build/tools/makerom -f cia -o build/dusksync-background.cia -target t -ignoresign -ver '$title_version' -content build/background.cxi:0:0'
 	python3 - <<'P'
 import re
 title = re.search(r"BACKGROUND 0x([0-9A-F]{16})ULL", open("consoles/3ds/source/net.h").read())[1]
