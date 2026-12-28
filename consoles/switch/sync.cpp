@@ -91,7 +91,7 @@ void Sync::received(const Reply& reply) {
     if (!valid_version(reply.version)) return say(m_words.unknown, true);
     if (reply.action == "same" || reply.action == "uploaded") {
         m_local.writeRecord(reply.version);
-        return reply.action == "same" ? say(m_words.same) : say(m_words.uploaded, true);
+        return say(reply.action == "same" ? m_words.same : m_words.uploaded, true);
     }
     const auto header = reply.action == "download" ? dusksave::parse_gci(reply.body) : std::nullopt;
     if (!header) return say(m_words.unknown, true);

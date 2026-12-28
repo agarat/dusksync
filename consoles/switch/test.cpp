@@ -106,7 +106,7 @@ int main() {
     { std::puts("it uploads shortly after saving, only once");
       Game g; g.head = gci(1); g.console.save = gci(1); g.sync.now(); g.run(5);
       g.play(2); g.run(2); g.play(3); g.run(2); CHECK(g.requests == 1); g.run(30);
-      CHECK(g.requests == 2); CHECK(g.head == gci(3)); CHECK(g.console.record == std::string(64, 'd')); CHECK(g.notices == 1); }
+      CHECK(g.requests == 2); CHECK(g.head == gci(3)); CHECK(g.console.record == std::string(64, 'd')); CHECK(g.notices == 2); }
     { std::puts("while playing it waits for the menu to replace, and tells once");
       Game g; g.head = gci(2); g.console.save = gci(1); g.console.record = std::string(64, 'b');
       g.console.applyStatus = LocalStatus::InGame; g.sync.now(); g.run(30);
@@ -125,10 +125,10 @@ int main() {
     { std::puts("without network it retries calmly, and uploads when it returns");
       Game g; g.head = gci(1); g.console.save = gci(1); g.sync.now(); g.run(5);
       g.offline = true; g.play(2); g.run(600); CHECK(g.requests >= 5 && g.requests <= 15);
-      g.offline = false; g.run(120); CHECK(g.head == gci(2)); CHECK(g.notices == 2); }
+      g.offline = false; g.run(120); CHECK(g.head == gci(2)); CHECK(g.notices == 3); }
     { std::puts("a cut of a few seconds is not announced");
       Game g; g.head = gci(1); g.console.save = gci(1); g.offline = true; g.sync.now(); g.run(5); CHECK(g.requests == 1);
-      CHECK(g.notices == 0); g.offline = false; g.run(15); CHECK(g.requests == 2); CHECK(g.notices == 0);
+      CHECK(g.notices == 0); g.offline = false; g.run(15); CHECK(g.requests == 2); CHECK(g.notices == 1);
       CHECK(g.sync.message() == dusksync::kEnglish.same); }
     { std::puts("a rejected key is not tried again until the next save");
       Game g; g.console.save = gci(1); g.forced = 401; g.error = "unauthorized"; g.sync.now(); g.run(600); CHECK(g.requests == 1);

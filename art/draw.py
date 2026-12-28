@@ -45,5 +45,6 @@ def png(name, width, height, body):
 png("consoles/3ds/icon.png", 48, 48, mark(0, 0, 1))
 png("consoles/3ds/banner.png", 256, 128, mark(14, 34, 1.25) + word(78, 75, 34))
 png("consoles/wii/icon.png", 128, 48, mark(1, 4, .83) + word(41, 30, 18))
-png("consoles/switch/icon.png", 256, 256, mark(0, 0, 256 / 48))
+png("consoles/switch/res/icon.png", 256, 256, mark(0, 0, 256 / 48))
+png("consoles/switch/res/banner.png", 1280, 365, mark(570, 34, 4) + word(780, 164, 98))  # buttons at the left, fades below
 png("art/social.png", 1280, 640, mark(120, 140, 7.5) + word(500, 385, 170))
