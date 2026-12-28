@@ -2,9 +2,10 @@
 include $(DEVKITARM)/base_tools
 export PATH := $(DEVKITPRO)/tools/bin:$(PATH)
 VERSION ?= dev
+TITLE_VERSION ?= 0
 ARCH := -march=armv6k -mtune=mpcore -mfloat-abi=hard -mtp=soft
 PORTLIBS := $(DEVKITPRO)/portlibs/3ds
-CFLAGS := -O2 -Wall -Wextra -Wno-unused-parameter $(ARCH) -mword-relocations -ffunction-sections -D__3DS__ -DVERSION='"$(VERSION)"' \
+CFLAGS := -O2 -Wall -Wextra -Wno-unused-parameter $(ARCH) -mword-relocations -ffunction-sections -D__3DS__ -DVERSION='"$(VERSION)"' -DTITLE_VERSION=$(TITLE_VERSION) \
 	-I../common -Ibuild -I$(DEVKITPRO)/libctru/include -I$(PORTLIBS)/include
 COMMON := source/net.c $(addprefix ../common/,config.c text.c sync.c parse.c)
 

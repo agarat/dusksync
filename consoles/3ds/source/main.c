@@ -16,8 +16,47 @@ static void stop_background(void)
 	PMAPP_TerminateTitle(BACKGROUND, 5000000000LL);
 }
 
+/* Installs the process that comes inside the app, unless that version is already there. It has to be stopped: the system
+   does not replace a program that is running, and that is why installing it with FBI could fail. */
+static Result install_background(void)
+{
+	u64 title = BACKGROUND;
+	AM_TitleEntry installed;
+	Result result = amInit();
+	if (R_FAILED(result)) return result;
+	bool there = R_SUCCEEDED(AM_GetTitleInfo(MEDIATYPE_NAND, 1, &title, &installed));
+	if (there && installed.version == TITLE_VERSION) {
+		amExit();
+		return 0;
+	}
+	static uint8_t block[0x10000];
+	Handle cia = 0;
+	FILE *file = R_SUCCEEDED(romfsInit()) ? fopen("romfs:/background.cia", "rb") : NULL;
+	result = file ? 0 : -1;
+	if (file) {
+		if (there) result = AM_DeleteTitle(MEDIATYPE_NAND, title);
+		AM_DeletePendingTitle(MEDIATYPE_NAND, title); /* what an interrupted installation left, if any */
+		if (R_SUCCEEDED(result)) result = AM_StartCiaInstall(MEDIATYPE_NAND, &cia);
+	}
+	u64 offset = 0;
+	for (size_t len; cia && R_SUCCEEDED(result) && (len = fread(block, 1, sizeof(block), file)); offset += len) {
+		u32 written = 0;
+		result = FSFILE_Write(cia, &written, offset, block, len, FS_WRITE_FLUSH);
+		if (R_SUCCEEDED(result) && written != len) result = -1;
+	}
+	if (cia && R_SUCCEEDED(result) && ferror(file)) result = -1;
+	if (cia && R_SUCCEEDED(result)) result = AM_FinishCiaInstall(cia);
+	else if (cia) AM_CancelCIAInstall(cia);
+	if (file) fclose(file);
+	romfsExit();
+	amExit();
+	return result;
+}
+
 static Result start_background(void)
 {
+	Result result = install_background();
+	if (R_FAILED(result)) return result;
 	FS_ProgramInfo program = {.programId = BACKGROUND, .mediaType = MEDIATYPE_NAND};
 	return PMAPP_LaunchTitle(&program, PMLAUNCHFLAG_LOAD_DEPENDENCIES);
 }

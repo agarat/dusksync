@@ -3,6 +3,9 @@ BasicInfo:
   ProductCode: "CTR-P-DSKS"
   Logo: Homebrew
 
+RomFs:
+  RootPath: build/romfs # background.cia, which the app installs
+
 TitleInfo:
   Category: Application
   UniqueId: 0xF2D51
@@ -94,6 +97,7 @@ AccessControlInfo:
   ServiceAccessControl:
     - APT:U
     - ac:u
+    - am:net
     - cfg:u
     - fs:USER
     - gsp::Gpu
@@ -109,6 +113,7 @@ SystemControlInfo:
   StackSize: 0x40000
   Dependency:
     ac: 0x0004013000002402
+    am: 0x0004013000001502
     cfg: 0x0004013000001702
     gsp: 0x0004013000001c02
     hid: 0x0004013000001d02

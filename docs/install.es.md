@@ -72,9 +72,9 @@ Abre **Dusksync** desde el Homebrew Channel. Después de sincronizar, presiona A
 
 ### New 3DS y New 2DS XL
 
-Instala con FBI los dos archivos de `cias/`: `dusksync.cia`, la app, y `dusksync-background.cia`, que sube tu avance mientras juegas. El segundo no aparece en el menú HOME.
+Instala `cias/dusksync.cia` con FBI. La primera vez que abre el juego, la app instala en la memoria interna un programa pequeño que sube tu avance mientras juegas; no aparece en el menú HOME.
 
-Para actualizar, apaga la consola por completo, enciéndela e instala ambos antes de abrir Dusksync. El proceso que sube tu avance sigue activo hasta que se apaga la consola y, mientras tanto, FBI puede fallar con `0xC8E083FC` (ya existe).
+Para actualizar, instala el `dusksync.cia` nuevo sobre el anterior; la app reemplaza el otro programa por su cuenta. Si el ícono no cambia, reinicia la consola.
 
 Abre el juego desde **Dusksync**, no desde su propio icono. La luz de notificaciones destella tres veces después de guardar: en verde si subió, en rojo si no pudo. Sigue intentando cada minuto.
 

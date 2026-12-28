@@ -27,8 +27,8 @@ wii() {
 	sed "s/@VERSION@/$version/" consoles/wii/meta.xml > $out/meta.xml
 }
 
-# Raise it in every release: it is how the 3DS tells an update from the version that it has.
-title_version=1026
+# Raise it in every release: it is how the 3DS, and the app with its background process, tell an update.
+title_version=1027
 
 # The Homebrew Channel refuses a program that ends higher in memory. Dolphin does not check it.
 wii_fits() {
@@ -50,19 +50,24 @@ channel() {
 }
 
 ds() {
-	run consoles/3ds $ARM "make clean && make -j4 VERSION=$version"
-	run consoles/3ds ubuntu:24.04 'PATH=$PATH:/w/build/tools; bannertool makebanner -i banner.png -a sound.wav -o build/banner.bnr &&
-		makerom -f cia -o build/dusksync.cia -target t -exefslogo -rsf app.rsf -elf app.elf -icon app.smdh -banner build/banner.bnr -ver '$title_version' &&
-		makerom -f ncch -o build/background.cxi -target t -exefslogo -rsf background.rsf -elf background.elf'
+	run consoles/3ds $ARM "make clean && make -j4 VERSION=$version TITLE_VERSION=$title_version"
+	run consoles/3ds ubuntu:24.04 '../../build/tools/makerom -f ncch -o build/background.cxi -target t -exefslogo -rsf background.rsf -elf background.elf'
 	python3 consoles/3ds/encrypt.py consoles/3ds/build/background.cxi
-	run consoles/3ds ubuntu:24.04 '../../build/tools/makerom -f cia -o build/dusksync-background.cia -target t -ignoresign -ver '$title_version' -content build/background.cxi:0:0'
+	mkdir -p consoles/3ds/build/romfs
+	run consoles/3ds ubuntu:24.04 'PATH=$PATH:/w/build/tools
+		makerom -f cia -o build/romfs/background.cia -target t -ignoresign -ver '$title_version' -content build/background.cxi:0:0 &&
+		bannertool makebanner -i banner.png -a sound.wav -o build/banner.bnr &&
+		makerom -f cia -o build/dusksync.cia -target t -exefslogo -rsf app.rsf -elf app.elf -icon app.smdh -banner build/banner.bnr -ver '$title_version
 	python3 - <<'P'
 import re
 title = re.search(r"BACKGROUND 0x([0-9A-F]{16})ULL", open("consoles/3ds/source/net.h").read())[1]
-if bytes.fromhex(title) not in open("consoles/3ds/build/dusksync-background.cia", "rb").read():
-    raise SystemExit(f"net.h: {title} is not the title of dusksync-background.cia")
+background = open("consoles/3ds/build/romfs/background.cia", "rb").read()
+if bytes.fromhex(title) not in background:
+    raise SystemExit(f"net.h: {title} is not the title of background.cia")
+if background not in open("consoles/3ds/build/dusksync.cia", "rb").read():
+    raise SystemExit("dusksync.cia does not carry background.cia")
 P
-	mkdir -p dist/3ds/cias; cp consoles/3ds/build/dusksync{,-background}.cia dist/3ds/cias/
+	mkdir -p dist/3ds/cias; cp consoles/3ds/build/dusksync.cia dist/3ds/cias/
 }
 
 switch() {
