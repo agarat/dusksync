@@ -73,6 +73,8 @@ Open **Dusksync** from the Homebrew Channel. After syncing, press A to play. Whe
 
 Install both files in `cias/` with FBI: `dusksync.cia`, the app, and `dusksync-background.cia`, which uploads your progress while you play. The second one does not appear on the HOME Menu.
 
+To update, turn the console off completely, turn it on, and install both before you open Dusksync. The process that uploads your progress runs until the console is turned off, and until then FBI can fail with `0xC8E083FC` (already exists).
+
 Open the game from **Dusksync**, not from its own icon. The notification light flashes three times after each save: green if it uploaded, red if it could not. It keeps trying every minute.
 
 `open_game = no` in `config.ini` makes it wait for you to press A. The old 3DS is not supported by the game.
