@@ -39,7 +39,6 @@ static const char *const texts[T_COUNT][2] = {
 	              "Elige cuál usar en la página del servidor\ny luego reintenta."},
 	[T_SAFE] = {"Your save was not changed. You can play with it.", "Tu partida sigue igual. Puedes jugar con ella."},
 	[T_OPENING] = {"Opening the game...", "Abriendo el juego..."},
-	[T_KEYS_WII] = {"A: play    HOME or START: exit    1 or X: retry", "A: jugar    HOME o START: salir    1 o X: reintentar"},
 	[T_PLAY] = {"Play", "Jugar"},
 	[T_RETRY] = {"Retry", "Reintentar"},
 	[T_EXIT] = {"Exit", "Salir"},
@@ -64,19 +63,6 @@ void text_language(const char *code)
 const char *text(enum text id)
 {
 	return texts[id][language];
-}
-
-const char *text_plain(enum text id)
-{
-	static char plain[160];
-	size_t len = 0;
-	for (const unsigned char *from = (const unsigned char *)text(id); *from && len < sizeof(plain) - 1; from++) {
-		if (*from < 0x80) plain[len++] = *from;
-		else if (*from >= 0xC0) continue; /* the first of two bytes, always 0xC3 here */
-		else plain[len++] = "AAAAAAACEEEEIIIIDNOOOOOxOUUUUYTsaaaaaaaceeeeiiiidnooooo/ouuuuyty"[*from & 0x3F];
-	}
-	plain[len] = 0;
-	return plain;
 }
 
 enum text text_error(const char *code)

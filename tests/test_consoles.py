@@ -41,23 +41,26 @@ def build():
     return program
 
 
-def build_screens():
-    """The screens of the 3DS, with the pictures that the console carries."""
-    folder = ROOT / "build/host"
+def build_screens(console):
+    """The screens of the 3DS or the Wii, with the pictures that the console carries."""
+    folder = ROOT / "build/host" / console
     folder.mkdir(parents=True, exist_ok=True)
     with open(folder / "ui_data.h", "w") as file:
-        for data in sorted((ROOT / "consoles/3ds/ui").iterdir()):
+        for data in sorted((ROOT / "consoles" / console / "ui").iterdir()):
             file.write(f"static const unsigned char {data.name.replace('.', '_')}[] = {{{','.join(map(str, data.read_bytes()))}}};\n")
     program = folder / "ui"
-    subprocess.run(["gcc", "-std=gnu11", "-Wall", "-Wextra", "-g", "-fsanitize=address,undefined", '-DVERSION="1.0.0"', "-I", COMMON, "-I", folder,
-                    ROOT / "tests/ui.c", ROOT / "consoles/3ds/source/ui.c", COMMON / "screen.c", COMMON / "text.c", "-o", program], check=True)
+    subprocess.run(["gcc", "-std=gnu11", "-Wall", "-Wextra", "-g", "-fsanitize=address,undefined", '-DVERSION="1.0.0"', *(["-DWII"] if console == "wii" else []),
+                    "-I", COMMON, "-I", folder, ROOT / "tests/ui.c", ROOT / "consoles" / console / "source/layout.c",
+                    *(COMMON / f"{name}.c" for name in ("ui", "screen", "text")), "-o", program], check=True)
     return program
 
 
 class ScreenTest(unittest.TestCase):
     def test_every_message_fits(self):
-        result = subprocess.run([build_screens(), "check"], capture_output=True, text=True, timeout=60)
-        self.assertEqual((result.stdout, result.stderr, result.returncode), ("", "", 0))
+        for console in ("3ds", "wii"):
+            with self.subTest(console):
+                result = subprocess.run([build_screens(console), "check"], capture_output=True, text=True, timeout=60)
+                self.assertEqual((result.stdout, result.stderr, result.returncode), ("", "", 0))
 
 
 class CodeTest(unittest.TestCase):

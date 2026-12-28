@@ -140,14 +140,16 @@ def font(name, weight, size):
     (ROOT / name).write_bytes(bytes([height, *widths]) + pixels)
 
 
-(ROOT / "art/icon.svg").write_text(svg(130, 130, mark(0, 0, 130), radius=24))
+for name in ("art/icon.svg", "server/dusksync/icon.svg"):  # the server also shows it on its page
+    (ROOT / name).write_text(svg(130, 130, mark(0, 0, 130), radius=24))
 (ROOT / "art/logo.svg").write_text(svg(400, 128, mark(10, 4, 120) + word(140, 80, 54), radius=16))
 png("consoles/3ds/icon.png", 48, 48, mark(1, 1, 46, simple=True))
 png("consoles/3ds/banner.png", 256, 128, mark(3, 0, 128) + word(140, 73, 23))
-for mood, look in MOODS.items():
-    picture(f"consoles/3ds/ui/{mood}.pic", 132, look)
-font("consoles/3ds/ui/title.font", "Demi", 20)
-font("consoles/3ds/ui/body.font", "Demi", 14)
+for console, emblem, title, body in (("3ds", 132, 20, 14), ("wii", 200, 25, 18)):
+    for mood, look in MOODS.items():
+        picture(f"consoles/{console}/ui/{mood}.pic", emblem, look)
+    font(f"consoles/{console}/ui/title.font", "Demi", title)
+    font(f"consoles/{console}/ui/body.font", "Demi", body)
 png("consoles/wii/icon.png", 128, 48, mark(1, 1, 46, simple=True) + word(50, 29, 15.5))
 png("consoles/wii-channel/icon.png", 112, 44, mark(0, 1, 42, simple=True) + word(43, 27, 14))
 png("consoles/wii-channel/logo.png", 448, 144, mark(4, 4, 136) + word(148, 90, 58))

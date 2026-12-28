@@ -11,7 +11,7 @@ from PIL import Image
 
 TITLE = bytes.fromhex("0001000144534b53")  # DSKS, as in ../wii/source/channel.h
 VERSION, IOS, NAME = 1, 58, "Dusksync"
-BACK = (0x14, 0x23, 0x2B)
+BACK = (0x10, 0x1C, 0x22)  # NIGHT in art/draw.py
 pad = lambda data, size: data + bytes(-len(data) % size)
 
 

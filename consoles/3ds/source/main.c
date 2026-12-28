@@ -8,7 +8,6 @@
 
 #define GAME 0x000400000D051000ULL /* Twilight Princess 3D */
 #define WAIT 3000                  /* ms: time to read the result, or to leave before the game opens */
-#define GLOW 1200                  /* ms: the wolf slows down as it gets here without an answer */
 
 /* The process must not sync at the same time as the app. */
 static void stop_background(void)
@@ -99,8 +98,10 @@ static void frame(const struct ui *ui)
 {
 	static uint8_t top_pixels[400 * 240 * 3], bottom_pixels[320 * 240 * 3];
 	struct canvas top = {400, 240, top_pixels}, bottom = {320, 240, bottom_pixels};
-	ui_top(&top, ui);
-	ui_bottom(&bottom, ui);
+	ui_clear(&top);
+	ui_status(&top, ui);
+	ui_clear(&bottom);
+	ui_buttons(&bottom, ui);
 	show(GFX_TOP, &top);
 	show(GFX_BOTTOM, &bottom);
 	gfxFlushBuffers();
@@ -164,8 +165,7 @@ int main(void)
 			}
 		}
 		if (ui.mood == UI_BUSY) {
-			int spent = osGetTime() - start;
-			if (!last.done) ui.glow = 90 * spent / (spent + GLOW);
+			if (!last.done) ui.glow = ui_glow(osGetTime() - start);
 			else if ((ui.glow += 3) >= 100 || last.result == SYNC_ERROR || last.result == SYNC_CONFLICT) {
 				threadJoin(worker, U64_MAX);
 				threadFree(worker);

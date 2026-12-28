@@ -11,9 +11,9 @@ COMMON := source/net.c $(addprefix ../common/,config.c text.c sync.c parse.c)
 
 all: app.elf background.elf app.smdh
 
-APP := source/ui.c ../common/screen.c
+APP := source/layout.c ../common/ui.c ../common/screen.c
 
-app.elf: source/main.c $(APP) source/ui.h build/ui_data.o
+app.elf: source/main.c $(APP) build/ui_data.o
 background.elf: source/background.c
 %.elf: $(COMMON) source/net.h $(wildcard ../common/*.h) build/ca_pem.o
 	$(CC) $(CFLAGS) $(filter-out $(COMMON) %.h,$^) $(COMMON) -specs=3dsx.specs $(ARCH) -Wl,--gc-sections \

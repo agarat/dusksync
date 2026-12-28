@@ -11,6 +11,6 @@
 | [miniz](https://github.com/richgel999/miniz) | Switch mod | MIT |
 | Root certificates from Mozilla's list | `consoles/common/ca.pem` | MPL 2.0 |
 | [FluidR3 GM](https://packages.debian.org/fluid-soundfont-gm) instruments, by Frank Wen | Recording of the music | MIT |
-| URW Gothic, as outlines and pictures of its letters | Logo, icons and 3DS app | AGPL with font exception |
+| URW Gothic, as outlines and pictures of its letters | Logo, icons, 3DS and Wii apps | AGPL with font exception |
 
 The music is an original composition, written for Dusksync in `art/music.py`.
