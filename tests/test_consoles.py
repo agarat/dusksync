@@ -63,6 +63,15 @@ class ScreenTest(unittest.TestCase):
                 self.assertEqual((result.stdout, result.stderr, result.returncode), ("", "", 0))
 
 
+class BackgroundTest(unittest.TestCase):
+    def test_light_and_calls_of_the_game(self):
+        with tempfile.TemporaryDirectory() as folder:
+            program = Path(folder) / "background"
+            subprocess.run(["gcc", "-std=gnu11", "-Wall", "-Wextra", "-Wno-int-to-pointer-cast", "-g", "-fsanitize=address,undefined", "-I", ROOT / "tests/3ds", "-I", COMMON,
+                            ROOT / "tests/background.c", COMMON / "sync.c", COMMON / "parse.c", COMMON / "text.c", "-o", program], check=True)
+            self.assertEqual(subprocess.run([program], cwd=folder, capture_output=True, text=True, check=True).stdout, "")
+
+
 class CodeTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

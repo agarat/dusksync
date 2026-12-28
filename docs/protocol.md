@@ -41,3 +41,17 @@ The common format is the GameCube's `.gci`: a header of 64 bytes and 4 blocks of
 - **Wii:** Nintendont's card uses the Wii's clock, 60.75 MHz. The server converts dates and replaces only this game's file in the card.
 - **Switch:** Dusklight stores dates in UTC. The console's type, set with `dusksync add`, tells the server to convert them.
 - **Dusklight and Twilight Princess 3D** write the checksum of each block with its bytes in reverse order. The original game does not accept it, so the server corrects it.
+
+## Uploads while playing, on the 3DS
+
+The system does not tell when a file changes, so the background process (`consoles/3ds/source/background.c`) reads the time of the last save from the header of the `.gci`, 4 bytes at offset 40, every 10 seconds. It does not look more often because the file is open for an instant, and a game that saved right then would show an error. It uploads 6 seconds after the last change, in case the game writes several times.
+
+**A game can say it instead.** Once the file is complete and closed, publish this notification:
+
+```c
+srvPublishToSubscriber(0x54505356, 1); /* "TPSV" */
+```
+
+The process wakes up at once and, from the first one on, stops looking every 10 seconds while there is nothing to upload. Without Dusksync, the notification does nothing. No released version of the game sends it yet.
+
+The notification light is `MCUHWC_SetInfoLedPattern`: 32 steps for each color. Its unit of time is 1/512 of a second; older libctru headers say 1/16, which makes everything 32 times faster.

@@ -7,7 +7,7 @@
 | Consola | Juego | Cómo sincroniza |
 | --- | --- | --- |
 | Wii | El disco de GameCube en [Nintendont](https://github.com/FIX94/Nintendont) | Abre Dusksync antes y después de jugar, o instala su canal para que vuelva solo. Sincroniza y abre el juego |
-| New 3DS, New 2DS XL | Twilight Princess 3D | Abre Dusksync para jugar. Cada vez que guardas, sube solo y la luz de notificaciones destella en verde |
+| New 3DS, New 2DS XL | Twilight Princess 3D | Abre Dusksync para jugar. Cada vez que guardas, sube solo y la luz de notificaciones se pone verde |
 | Switch | Dusklight, Alek's Ultimate NX Edition | Solo, al abrir el juego y cada vez que guardas |
 
 Todas las consolas deben usar la misma región, USA o EUR.

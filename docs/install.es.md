@@ -76,7 +76,15 @@ Instala `cias/dusksync.cia` con FBI. La primera vez que abre el juego, la app in
 
 Para actualizar, instala el `dusksync.cia` nuevo sobre el anterior; la app reemplaza el otro programa por su cuenta. Si el ícono no cambia, reinicia la consola.
 
-Abre el juego desde **Dusksync**, no desde su propio icono. La luz de notificaciones destella tres veces después de guardar: en verde si subió, en rojo si no pudo. Sigue intentando cada minuto.
+Abre el juego desde **Dusksync**, no desde su propio icono. Después de cada guardado, la luz de notificaciones muestra cómo va la subida:
+
+| Luz | Qué significa |
+| --- | --- |
+| Pulsa en azul | Vio tu partida y la está subiendo. Puede tardar hasta 10 segundos en empezar, y dura unos 7 más |
+| Verde fijo por 5 segundos | Tu avance está en el servidor: puedes seguir en otra consola |
+| Tres destellos rojos largos | No pudo subirla. La partida está a salvo en esta consola, y reintenta cada minuto. Se pone verde cuando lo logra |
+
+Para saber por qué salió rojo, abre Dusksync de nuevo o lee el último resultado en `3ds/dusksync/background.txt`, en la tarjeta SD.
 
 Con `open_game = no` en `config.ini`, espera a que presiones A. El juego no funciona en la 3DS antigua.
 

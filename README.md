@@ -7,7 +7,7 @@
 | Console | Game | How it syncs |
 | --- | --- | --- |
 | Wii | The GameCube disc in [Nintendont](https://github.com/FIX94/Nintendont) | Open Dusksync before and after playing, or install its channel to return on its own. It syncs and opens the game |
-| New 3DS, New 2DS XL | Twilight Princess 3D | Open Dusksync to play. Each time you save, it uploads by itself and the notification light flashes green |
+| New 3DS, New 2DS XL | Twilight Princess 3D | Open Dusksync to play. Each time you save, it uploads by itself and the notification light turns green |
 | Switch | Dusklight, Alek's Ultimate NX Edition | By itself, when the game opens and each time you save |
 
 All consoles must use the same region, USA or EUR.

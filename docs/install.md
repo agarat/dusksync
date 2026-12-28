@@ -76,7 +76,15 @@ Install `cias/dusksync.cia` with FBI. The first time that it opens the game, the
 
 To update, install the new `dusksync.cia` over the old one; the app replaces the other program by itself. If the icon does not change, restart the console.
 
-Open the game from **Dusksync**, not from its own icon. The notification light flashes three times after each save: green if it uploaded, red if it could not. It keeps trying every minute.
+Open the game from **Dusksync**, not from its own icon. After each save, the notification light tells how the upload goes:
+
+| Light | Meaning |
+| --- | --- |
+| Pulses blue | It saw your save and is uploading it. It may take up to 10 seconds to start, and lasts about 7 more |
+| Stays green for 5 seconds | Your progress is on the server: you can continue on another console |
+| Three long red flashes | It could not upload. The save is safe on this console, and it tries again every minute. It turns green when it succeeds |
+
+To know why it was red, open Dusksync again, or read the last result in `3ds/dusksync/background.txt` on the SD card.
 
 `open_game = no` in `config.ini` makes it wait for you to press A. The old 3DS is not supported by the game.
 
