@@ -1,5 +1,6 @@
 // Tests of the mod on a PC, against a simulated server with the rules of the real one.
 #include "core/dusksave.hpp"
+#include "clock.hpp"
 #include "sync.hpp"
 
 #include <cstdio>
@@ -142,6 +143,18 @@ int main() {
       g.console.status = LocalStatus::Ok; g.run(20); CHECK(g.console.save == gci(1)); }
     { std::puts("a download that is not a save is not applied");
       Game g; g.head = Bytes(500, 7); g.sync.now(); g.run(20); CHECK(!g.console.save); CHECK(g.console.record.empty()); }
+    { std::puts("the game's dates are shown in the console's zone, once");
+      setenv("TZ", "<-03>+03:00:00", 1);
+      const int64_t saved = int64_t{852426719} * dusksync::kTicks;  // 2027-01-05 01:11:59 UTC
+      dusksync::Date date{59, 11, 1, 5, 0, 2027, 2, 4, 250, 7};
+      dusksync::to_local(saved, date);
+      CHECK(date.hour == 22); CHECK(date.min == 11); CHECK(date.mday == 4); CHECK(date.mon == 0); CHECK(date.year == 2027);
+      CHECK(date.wday == 1); CHECK(date.yday == 3); CHECK(date.msec == 250); CHECK(date.usec == 7);
+      dusksync::to_local(saved, date);  // an edition that already converts it
+      CHECK(date.hour == 22); CHECK(date.mday == 4);
+      dusksync::Date time{5, 0, 1, 1, 0, 2000, 6, 0, 0, 0};  // 1:00:05 of play, not a date
+      dusksync::to_local(int64_t{3605} * dusksync::kTicks, time);
+      CHECK(time.hour == 1); CHECK(time.year == 2000); }
     std::printf("%d failures\n", failures);
     return failures != 0;
 }

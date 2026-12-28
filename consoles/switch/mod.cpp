@@ -1,10 +1,12 @@
 // Dusksync for Dusklight, Alek's edition: connects sync.cpp to the game.
 #include "src/platform_io.hpp"
 #include "src/sdk_adapters.hpp"
+#include "clock.hpp"
 #include "http.h"
 #include "sync.hpp"
 
 #include <mods/service.hpp>
+#include <mods/svc/hook.hpp>
 #include <mods/svc/host.h>
 #include <mods/svc/http.h>
 #include <mods/svc/log.h>
@@ -19,12 +21,15 @@
 #include <strings.h>
 
 DEFINE_MOD();
+IMPORT_OPTIONAL_SERVICE_VERSION(HookService, svc_hook, 0);
 IMPORT_SERVICE_VERSION(HostService, svc_host, 2);
 IMPORT_SERVICE_VERSION(LogService, svc_log, 0);
 IMPORT_SERVICE_VERSION(UiService, svc_ui, 0);
 IMPORT_SERVICE_VERSION(SaveService, svc_save, 0);
 IMPORT_SERVICE_VERSION(HttpService, svc_http, 0);
 IMPORT_SERVICE_VERSION(SaveSnapshotService, svc_save_snapshot, 0);
+
+DEFINE_HOOK_SYMBOL("OSTicksToCalendarTime", void(int64_t, dusksync::Date*), ShowDate);
 
 namespace {
 
@@ -129,6 +134,9 @@ void send(crosssave::Bytes gci, std::string base, Done done) {
     (*pending)({});
 }
 
+void on_date(ModContext*, void* args, void*, void*) {
+    dusksync::to_local(mods::arg<int64_t>(args, 0), *mods::arg<dusksync::Date*>(args, 1));
+}
 void on_saved(ModContext*, uint32_t, void*) { g->sync->saved(io::monotonic_ms()); }
 void on_button(ModContext*, void*) { g->sync->now(); }
 
@@ -171,6 +179,7 @@ MOD_EXPORT ModResult mod_initialize(ModError* error) {
     http_cancelled = [] { return leaving.load(); };
     g->sync->now();
     svc_save->observe_saves(mod_ctx, nullptr, nullptr, on_saved, nullptr, nullptr);
+    if (mods::hook::add_post<ShowDate>(on_date) != MOD_OK) svc_log->write(mod_ctx, LOG_LEVEL_WARN, "The game will show dates in UTC.");
     UiModsPanelDesc panel = UI_MODS_PANEL_DESC_INIT;
     panel.build = build_panel;
     panel.update = update_panel;

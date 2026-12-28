@@ -12,5 +12,5 @@ add_mod(dusksync
         "${SAVE}/src/platform_io.cpp" "${SAVE}/src/sdk_adapters.cpp" "${SAVE}/third_party/miniz/miniz.c"
     MOD_JSON "${MOD_JSON}" RES_DIR res)
 target_include_directories(dusksync PRIVATE "${SAVE}" ../common)
-target_compile_definitions(dusksync PRIVATE MINIZ_NO_STDIO MINIZ_NO_TIME)
+target_compile_definitions(dusksync PRIVATE MINIZ_NO_STDIO MINIZ_NO_TIME DUSK_MOD_FEATURE_GAME)  # hook.hpp; no game headers
 set_source_files_properties(../common/http.c PROPERTIES INCLUDE_DIRECTORIES "$ENV{DEVKITPRO}/libnx/include")  # sockets
