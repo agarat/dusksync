@@ -145,6 +145,7 @@ int main() {
       Game g; g.head = Bytes(500, 7); g.sync.now(); g.run(20); CHECK(!g.console.save); CHECK(g.console.record.empty()); }
     { std::puts("the game's dates are shown in the console's zone, once");
       setenv("TZ", "<-03>+03:00:00", 1);
+      tzset();
       const int64_t saved = int64_t{852426719} * dusksync::kTicks;  // 2027-01-05 01:11:59 UTC
       dusksync::Date date{59, 11, 1, 5, 0, 2027, 2, 4, 250, 7};
       dusksync::to_local(saved, date);
