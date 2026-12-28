@@ -127,7 +127,7 @@ static enum sync_result run(const char *save, const char *folder, sync_valid val
 	bool remember = false;
 	if (!send(local, len, base, &reply, message)) {
 		/* send already said why */
-	} else if (!sync_parse(&reply))
+	} else if (!reply.status && !sync_parse(&reply))
 		*message = T_CUT;
 	else {
 		result = understand(&reply, message);

@@ -10,6 +10,7 @@ import sqlite3
 import tempfile
 import threading
 import unittest
+import zlib
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -57,8 +58,12 @@ class ServerTest(unittest.TestCase):
         return response, response.read()
 
     def sync(self, console, content=b"", base="", form="save", key=None):
+        if form == "card" and content:
+            content = zlib.compress(content)
         response, body = self.request("POST", f"/sync/v1/{form}", content, {
             "Authorization": f"Bearer {key or 'key-' + console}", "X-Dusksync-Base": base})
+        if form == "card" and response.status == 200 and body:
+            body = zlib.decompress(body)
         self.error = response.headers.get("X-Dusksync-Error")
         return response.status, response.headers.get("X-Dusksync-Action"), response.headers.get("X-Dusksync-Version"), body
 
@@ -130,6 +135,13 @@ class SyncTest(ServerTest):
         _, action, version, content = self.sync("den", card_without_save(), form="card")
         self.assertEqual(action, "download")
         self.assertEqual(self.sync("den", content, version, "card")[1], "same")
+
+    def test_a_card_that_does_not_unpack(self):
+        headers = {"Authorization": "Bearer key-den", "X-Dusksync-Base": ""}
+        packed = zlib.compress(raw(gci(1)))
+        for content, status in ((raw(gci(1)), 400), (packed[:-9], 400), (packed + b"x", 400), (zlib.compress(bytes(64 << 20)), 413)):
+            with self.subTest(content[:8]):
+                self.assertEqual(self.request("POST", "/sync/v1/card", content, headers)[0].status, status)
 
     def test_port_checksums_do_not_make_a_different_save(self):
         _, _, version, _ = self.sync("pocket", as_port(gci(1)))

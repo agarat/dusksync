@@ -120,4 +120,4 @@ for i, name in enumerate("A3 D4 F#4 A4 D5 F#5 A5 D6 F#6 A6".split()):
 chord(score, 8.5, 5, 96, strings="D3 A3 D4 F#4 A4 D5", cellos="D2 A2", basses="D2", choir="A3 D4 F#4 A4", horn="F#4 A4", violins="F#5 D6")
 score.note("timpani", 8.5, "D3", 3, 100)
 score.note("celesta", 8.5, "D7", 3, 64)
-save("consoles/wii/sound.wav", level(score.record(7.5)), "-af", "afade=t=out:st=5.3:d=2.2", "-ar", "32000", "-c:a", "pcm_s16le")
+save("art/channel.wav", level(score.record(7.5)), "-af", "afade=t=out:st=5.3:d=2.2", "-ar", "32000", "-c:a", "pcm_s16le")

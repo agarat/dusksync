@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | `dolboot`, from [TM Sync](https://github.com/jpfiorilla/wii-memcard-manager) | Wii app | MIT, in `consoles/wii/LICENSE-dolboot.txt` |
 | [Mbed TLS](https://github.com/Mbed-TLS/mbedtls) 3.6 | Wii and 3DS apps | Apache 2.0 |
-| [libogc](https://github.com/devkitPro/libogc), libfat, wiiuse | Wii app | zlib and others |
+| [libogc](https://github.com/devkitPro/libogc), libfat, wiiuse, [zlib](https://zlib.net) | Wii app | zlib and others |
 | [libctru](https://github.com/devkitPro/libctru), curl, zlib | 3DS app | zlib, curl |
 | `cross_save`, from [Alek's Ultimate NX Edition](https://github.com/Alexgg1014/The-Legend-of-Zelda-Twilight-Princess-Alek-s-Ultimate-NX-Edition) | Switch mod | CC0 |
 | [miniz](https://github.com/richgel999/miniz) | Switch mod | MIT |

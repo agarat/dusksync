@@ -14,7 +14,7 @@ static char path[32];
 
 static bool send_save(const void *body, size_t len, const char *base, struct sync_reply *reply, enum text *error)
 {
-	return http_post(&url, path, config.key, body, len, base, reply, error);
+	return (strstr(path, "card") ? http_post_card : http_post)(&url, path, config.key, body, len, base, reply, error);
 }
 
 static int watch_test(void)
@@ -61,7 +61,7 @@ int main(int argc, char **argv)
 	}
 	int line = config_read(argv[2], &config);
 	if (!strcmp(argv[1], "config")) {
-		printf("%d|%s|%s|%s|%s|%s|%d%d\n", line, config.server, config.key, config.save, config.language, config.region, config.open_game, config.music);
+		printf("%d|%s|%s|%s|%s|%s|%d\n", line, config.server, config.key, config.save, config.language, config.region, config.open_game);
 		return 0;
 	}
 	if (line || !url_parse(config.server, &url)) return 90;

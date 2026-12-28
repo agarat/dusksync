@@ -5,6 +5,7 @@ import logging
 import sys
 import threading
 import urllib.parse
+import zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from . import card, save, web
@@ -76,6 +77,17 @@ class Handler(BaseHTTPRequestHandler):
         content = self.rfile.read(int(length))
         return content if len(content) == int(length) else self.fail("bad_request")
 
+    def unpack(self, packed):
+        """A card travels compressed: 2 MB take minutes over the Wii's Wi-Fi, and nearly all of it is empty."""
+        unpacker = zlib.decompressobj()
+        try:
+            content = unpacker.decompress(packed, MAX_BODY)
+        except zlib.error:
+            return self.fail("bad_request")
+        if len(content) == MAX_BODY:
+            return self.fail("too_large")
+        return content if unpacker.eof and not unpacker.unused_data else self.fail("bad_request")
+
     def is_admin(self):
         scheme, _, value = self.headers.get("Authorization", "").partition(" ")
         try:
@@ -117,6 +129,8 @@ class Handler(BaseHTTPRequestHandler):
         if not console:
             return self.fail("unauthorized")
         content = self.body()
+        if content and is_card:
+            content = self.unpack(content)
         if content is None:
             return None
         (name, kind), config = console, self.server.config
@@ -135,7 +149,7 @@ class Handler(BaseHTTPRequestHandler):
             action, version, download = self.server.store.sync(name, gci, self.headers.get("X-Dusksync-Base", ""))
             if download is not None:
                 if is_card:
-                    download = card.insert(content, download)
+                    download = zlib.compress(card.insert(content, download))
                 elif zone:
                     download = save.to_utc_port(download, zone)
         except save.SaveError as error:

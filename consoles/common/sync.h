@@ -24,7 +24,7 @@ struct sync_reply {
 /* Splits raw into the other fields. False if the answer is incomplete. */
 bool sync_parse(struct sync_reply *reply);
 
-/* Sends the save (body may be NULL) and leaves the whole HTTP answer in reply->raw. On failure sets *error. */
+/* Sends the save (body may be NULL) and leaves the whole HTTP answer in reply->raw, parsed or not. On failure sets *error. */
 typedef bool (*sync_send)(const void *body, size_t len, const char *base, struct sync_reply *reply, enum text *error);
 
 /* Whether a file has the size of a save. */

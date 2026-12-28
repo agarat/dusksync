@@ -13,7 +13,7 @@ Clocks do not take part: those of the consoles are often wrong.
 
 ## Request
 
-`POST /sync/v1/save` with a `.gci` file, or `POST /sync/v1/card` with a whole memory card image (`.raw`). An empty body means that there is no save.
+`POST /sync/v1/save` with a `.gci` file, or `POST /sync/v1/card` with a whole memory card image (`.raw`) compressed with zlib. An empty body means that there is no save.
 
 | Header | Value |
 | --- | --- |
@@ -24,7 +24,7 @@ Clocks do not take part: those of the consoles are often wrong.
 
 | Status | Meaning |
 | --- | --- |
-| 200 | `X-Dusksync-Action` is `same`, `uploaded` or `download`. With `download` the body is the new file, in the format that was sent |
+| 200 | `X-Dusksync-Action` is `same`, `uploaded` or `download`. With `download` the body is the new file, in the format that was sent; a card, compressed too |
 | 409 | `X-Dusksync-Action: conflict` |
 | 401, 400, 413, 422 | `X-Dusksync-Error` says why: `unauthorized`, `bad_request`, `too_large`, `wrong_region`, `not_a_save`, `empty_save`, `save_damaged`, `no_card`, `card_damaged` or `card_full` |
 

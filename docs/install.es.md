@@ -66,7 +66,6 @@ Abre **Dusksync** desde el Homebrew Channel. Después de sincronizar, presiona A
 
 - Si el último juego abierto en Nintendont fue Twilight Princess, parte directamente. Si no, aparece su menú; elige el juego ahí.
 - Sirven tarjetas de hasta 8 MB (1019 bloques), incluso una compartida por varios juegos. Solo cambia la partida de este juego.
-- Con `music = no` en `config.ini` se apaga la música del inicio.
 - Si tu tarjeta tiene otro nombre, agrega `save = sd:/saves/nombre.raw` a `config.ini`.
 
 ### New 3DS y New 2DS XL
