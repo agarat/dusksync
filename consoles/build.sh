@@ -41,6 +41,14 @@ if start < 0x80003400 or end > 0x81330000 - 1 - 1024:
 P
 }
 
+channel() {
+	run consoles/wii-channel $PPC "make clean && make"
+	# Two files of the Wii that this project does not include: the common key (16 bytes) and /sys/cert.sys
+	[ -f "${COMMON_KEY:-}" ] && [ -f "${CERTS:-}" ] || { echo "without COMMON_KEY and CERTS, the channel is not packed"; return 0; }
+	mkdir -p dist/wii/WAD
+	(cd consoles/wii-channel; python3 pack.py channel.dol "$CERTS" "$COMMON_KEY" ../../art/channel.wav logo.png icon.png ../../dist/wii/WAD/dusksync-channel.wad)
+}
+
 ds() {
 	run consoles/3ds $ARM "make clean && make -j4 VERSION=$version"
 	run consoles/3ds ubuntu:24.04 'PATH=$PATH:/w/build/tools; bannertool makebanner -i banner.png -a sound.wav -o build/banner.bnr &&
@@ -64,7 +72,7 @@ switch() {
 	out=dist/switch/switch/dusklight/mods; mkdir -p $out; cp build/switch/mods/dusksync.dusk $out/
 }
 
-for part in wii ds switch; do (set -e; $part) > build/logs/$part.log 2>&1 & done
+for part in wii channel ds switch; do (set -e; $part) > build/logs/$part.log 2>&1 & done
 failed=0
 for job in $(jobs -p); do wait "$job" || failed=1; done
 if [ $failed = 1 ]; then tail -qn 25 build/logs/*.log | cut -c1-300; exit 1; fi

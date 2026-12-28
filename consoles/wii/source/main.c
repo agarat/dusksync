@@ -11,6 +11,7 @@
 #include <unistd.h>
 #include <wiiuse/wpad.h>
 
+#include "channel.h"
 #include "dolboot.h"
 #include "http.h"
 #include "nincfg.h"
@@ -130,6 +131,7 @@ static void play(void)
 	bool direct = nincfg_autoboot(settings, settings_len, game);
 	printf("\n%s\n", text(direct ? T_OPENING : T_MENU));
 	if (!direct) sleep(3);
+	if (channel_installed()) channel_return(); /* leaving the game opens Dusksync, which uploads the save */
 	net_deinit();
 	WPAD_Shutdown();
 	fatUnmount(device);
@@ -193,8 +195,12 @@ int main(int argc, char **argv)
 
 	locate(argc ? argv[0] : NULL);
 	bool ready = prepare();
+	bool from_channel = channel_opened();
 	for (int pressed = RETRY;; pressed = buttons()) {
-		if (pressed & EXIT) return 0;
+		if (pressed & EXIT) {
+			if (from_channel) SYS_ResetSystem(SYS_RETURNTOMENU, 0, 0); /* the way back would open the channel again */
+			return 0;
+		}
 		if (pressed & PLAY) play();
 		if (pressed & RETRY) {
 			skipped = false;

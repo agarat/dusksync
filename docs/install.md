@@ -64,6 +64,8 @@ You need the Homebrew Channel, Nintendont in `apps/Nintendont`, and the game's v
 
 Open **Dusksync** from the Homebrew Channel. After syncing, press A to play. When you finish, open it again to upload your progress.
 
+**With the Dusksync channel, that is automatic:** open the channel instead, and leaving the game (R + Z + B + D-pad down in Nintendont) returns to Dusksync, which uploads the save. Wait a few seconds between saving and leaving. Build it with `COMMON_KEY=key.bin CERTS=cert.sys consoles/build.sh ...`, using the common key and `/sys/cert.sys` from your own Wii's backup, and install `dusksync-channel.wad` with a WAD manager. Keep the app on the SD card: the channel opens it from there. As with any channel, have a NAND backup first.
+
 - If the last game opened in Nintendont was Twilight Princess, it starts directly. Otherwise its menu appears; choose the game there.
 - Cards of up to 8 MB (1019 blocks) work, including one shared by several games. Only this game's save changes.
 - If your card has another name, add `save = sd:/saves/name.raw` to `config.ini`.

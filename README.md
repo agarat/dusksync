@@ -6,7 +6,7 @@
 
 | Console | Game | How it syncs |
 | --- | --- | --- |
-| Wii | The GameCube disc in [Nintendont](https://github.com/FIX94/Nintendont) | Open Dusksync before and after playing. It syncs and opens the game |
+| Wii | The GameCube disc in [Nintendont](https://github.com/FIX94/Nintendont) | Open Dusksync before and after playing, or install its channel to return on its own. It syncs and opens the game |
 | New 3DS, New 2DS XL | Twilight Princess 3D | Open Dusksync to play. Each time you save, it uploads by itself and the notification light flashes green |
 | Switch | Dusklight, Alek's Ultimate NX Edition | By itself, when the game opens and each time you save |
 
@@ -36,4 +36,4 @@ It works inside your home network, or from anywhere [over HTTPS](docs/install.md
 - [How it works, and the protocol for other apps](docs/protocol.md)
 - [Changes](CHANGELOG.md)
 
-This repository has no games, saves or Nintendo files. It is a fan project, not affiliated with or endorsed by Nintendo. MIT license; [other people's work it uses](NOTICE.md).
+This repository has no games, saves or Nintendo files. It is a fan project, not affiliated with or endorsed by Nintendo. MIT license, except the Wii channel (`consoles/wii-channel`, GPL 2); [other people's work it uses](NOTICE.md).

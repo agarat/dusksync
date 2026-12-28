@@ -3,6 +3,7 @@
 | What | Where | License |
 | --- | --- | --- |
 | `dolboot`, from [TM Sync](https://github.com/jpfiorilla/wii-memcard-manager) | Wii app | MIT, in `consoles/wii/LICENSE-dolboot.txt` |
+| Return code of the [Homebrew Channel](https://github.com/fail0verflow/hbc), by dhewg, marcan and others | Wii channel, `consoles/wii-channel/stub` | GPL 2, in `consoles/wii-channel/COPYING`; it covers the whole channel program |
 | [Mbed TLS](https://github.com/Mbed-TLS/mbedtls) 3.6 | Wii and 3DS apps | Apache 2.0 |
 | [libogc](https://github.com/devkitPro/libogc), libfat, wiiuse, [zlib](https://zlib.net) | Wii app | zlib and others |
 | [libctru](https://github.com/devkitPro/libctru), curl, zlib | 3DS app | zlib, curl |
