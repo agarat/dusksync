@@ -42,7 +42,7 @@ def add(args):
     target.parent.mkdir(parents=True, exist_ok=True)
     with open(os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as file:
         file.write(f"; Dusksync, {args.name}\nserver = {args.server}\nkey = {key}\nregion = {config.region}\n"
-                   "language = auto   ; auto, en or es\n")
+                   f"language = {config.language}   ; en, es, or auto to follow the Wii or 3DS\n")
     print(f"Copy the contents of {args.out} to the root of the SD card.\nKeep config.ini private: it holds this console's key.")
 
 

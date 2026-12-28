@@ -1,0 +1,14 @@
+# Other people's work in Dusksync
+
+| What | Where | License |
+| --- | --- | --- |
+| `dolboot`, from [TM Sync](https://github.com/jpfiorilla/wii-memcard-manager) | Wii app | MIT, in `consoles/wii/LICENSE-dolboot.txt` |
+| [Mbed TLS](https://github.com/Mbed-TLS/mbedtls) 3.6 | Wii and 3DS apps | Apache 2.0 |
+| [libogc](https://github.com/devkitPro/libogc), libfat, wiiuse | Wii app | zlib and others |
+| [libctru](https://github.com/devkitPro/libctru), curl, zlib | 3DS app | zlib, curl |
+| `cross_save`, from [Alek's Ultimate NX Edition](https://github.com/Alexgg1014/The-Legend-of-Zelda-Twilight-Princess-Alek-s-Ultimate-NX-Edition) | Switch mod | CC0 |
+| [miniz](https://github.com/richgel999/miniz) | Switch mod | MIT |
+| Root certificates from Mozilla's list | `consoles/common/ca.pem` | MPL 2.0 |
+| URW Gothic, as outlines | Logo and icons | AGPL with font exception |
+
+The music is original, written for Dusksync in `art/music.py`.

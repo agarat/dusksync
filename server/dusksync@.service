@@ -1,0 +1,24 @@
+# For a copy of this repository in /home/USER/dusksync. Copy to /etc/systemd/system/ and: systemctl enable --now dusksync@USER
+[Unit]
+Description=Dusksync
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=%i
+WorkingDirectory=/home/%i/dusksync
+Environment=PYTHONPATH=/home/%i/dusksync/server PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 -m dusksync serve
+Restart=on-failure
+RestartSec=5
+UMask=0077
+MemoryMax=160M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+# Add here the folder of the backups if you move it.
+ReadWritePaths=/home/%i/dusksync
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

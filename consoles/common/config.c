@@ -32,9 +32,10 @@ static bool set(struct config *config, const char *name, const char *value)
 	if (!strcasecmp(name, "language"))
 		return (!strcmp(value, "auto") || !strcmp(value, "en") || !strcmp(value, "es")) &&
 		       copy(config->language, sizeof(config->language), value);
-	if (!strcasecmp(name, "open_game")) {
-		config->open_game = !strcasecmp(value, "yes");
-		return config->open_game || !strcasecmp(value, "no");
+	bool *option = !strcasecmp(name, "open_game") ? &config->open_game : !strcasecmp(name, "music") ? &config->music : NULL;
+	if (option) {
+		*option = !strcasecmp(value, "yes");
+		return *option || !strcasecmp(value, "no");
 	}
 	return false;
 }
@@ -44,7 +45,7 @@ int config_read(const char *path, struct config *config)
 	memset(config, 0, sizeof(*config));
 	strcpy(config->language, "auto");
 	strcpy(config->region, "USA");
-	config->open_game = true;
+	config->open_game = config->music = true;
 	FILE *file = fopen(path, "rb");
 	if (!file) return -1;
 	char buffer[512];

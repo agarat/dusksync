@@ -1,0 +1,7 @@
+{
+  "id": "io.github.agarat.dusksync",
+  "name": "Dusksync",
+  "version": "@VERSION@",
+  "author": "agarat",
+  "description": "Syncs your save with your own server when the game opens and after each save."
+}

@@ -13,7 +13,8 @@ struct config {
 	char save[256];   /* empty: the usual path */
 	char language[8]; /* auto, en or es */
 	char region[4];   /* USA or EUR */
-	bool open_game;
+	bool open_game; /* 3DS: without waiting for a button */
+	bool music;     /* Wii */
 };
 
 /* Returns 0, the number of the line that is wrong, or -1 if the file cannot be read or lacks server or key. */

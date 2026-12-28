@@ -1,0 +1,33 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: &dusklight
+          repository: Alexgg1014/The-Legend-of-Zelda-Twilight-Princess-Alek-s-Ultimate-NX-Edition
+          ref: f222c36da8e14ddf65c294b6419ec4014ff4051a
+          path: build/dusklight
+          sparse-checkout: |
+            cmake
+            sdk
+            mods/cross_save
+            platforms/switch
+      - run: PYTHONPATH=server:tests python3 -m unittest discover tests
+      - run: consoles/switch/test.sh "$PWD/build/dusklight"
+      - run: docker build server
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: *dusklight
+      - run: consoles/build.sh "$(python3 -c 'import sys; sys.path.insert(0, "server"); import dusksync; print(dusksync.__version__)')" build/dusklight
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apps
+          path: dist/*.zip

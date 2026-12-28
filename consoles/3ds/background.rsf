@@ -1,0 +1,106 @@
+BasicInfo:
+  Title: "DusksyncB"
+  ProductCode: "CTR-P-DSKB"
+  Logo: None
+
+TitleInfo:
+  Category: DlpChild # installed in internal memory, not shown in HOME
+  UniqueId: 0xF2D52
+  Version: 0
+
+Option:
+  UseOnSD: false
+  FreeProductCode: true
+  MediaFootPadding: false
+  EnableCrypt: false # encrypt.py does it
+  EnableCompress: true
+
+AccessControlInfo:
+  CoreVersion: 2
+  DescVersion: 2
+  ReleaseKernelMajor: "02"
+  ReleaseKernelMinor: "33"
+  UseExtSaveData: false
+  FileSystemAccess:
+    - DirectSdmc
+  MemoryType: Base
+  ResourceLimitCategory: Other
+  IdealProcessor: 1
+  AffinityMask: 2
+  Priority: 18 # makerom adds 32
+  MaxCpu: 0
+  HandleTableSize: 0x200
+  DisableDebug: false
+  EnableForceDebug: false
+  CanWriteSharedPage: true
+  CanUsePrivilegedPriority: false
+  CanUseNonAlphabetAndNumber: true
+  PermitMainFunctionArgument: true
+  CanShareDeviceMemory: true
+  RunnableOnSleep: false
+  SpecialMemoryArrange: true
+  SystemCallAccess:
+    ControlMemory: 1
+    QueryMemory: 2
+    ExitProcess: 3
+    CreateThread: 8
+    ExitThread: 9
+    SleepThread: 10
+    GetThreadPriority: 11
+    SetThreadPriority: 12
+    CreateMutex: 19
+    ReleaseMutex: 20
+    CreateSemaphore: 21
+    ReleaseSemaphore: 22
+    CreateEvent: 23
+    SignalEvent: 24
+    ClearEvent: 25
+    CreateMemoryBlock: 30
+    MapMemoryBlock: 31
+    UnmapMemoryBlock: 32
+    CreateAddressArbiter: 33
+    ArbitrateAddress: 34
+    CloseHandle: 35
+    WaitSynchronization1: 36
+    WaitSynchronizationN: 37
+    DuplicateHandle: 39
+    GetSystemTick: 40
+    GetHandleInfo: 41
+    GetThreadInfo: 44
+    GetProcessIdOfThread: 54
+    GetProcessIdealProcessor: 6
+    GetThreadIdealProcessor: 15
+    GetCurrentProcessorNumber: 17
+    CreateTimer: 26
+    SetTimer: 27
+    CancelTimer: 28
+    ClearTimer: 29
+    GetSystemInfo: 42
+    GetProcessInfo: 43
+    ConnectToPort: 45
+    SendSyncRequest: 50
+    GetProcessId: 53
+    GetThreadId: 55
+    GetResourceLimit: 56
+    GetResourceLimitLimitValues: 57
+    GetResourceLimitCurrentValues: 58
+    Break: 60
+    OutputDebugString: 61
+    InvalidateProcessDataCache: 82
+    StoreProcessDataCache: 83
+    FlushProcessDataCache: 84
+  ServiceAccessControl:
+    - ac:u
+    - fs:USER
+    - mcu::HWC
+    - soc:U
+    - ssl:C
+
+SystemControlInfo:
+  SaveDataSize: 0KB
+  RemasterVersion: 1
+  StackSize: 0x10000
+  Dependency:
+    ac: 0x0004013000002402
+    socket: 0x0004013000002e02
+    ssl: 0x0004013000002f02

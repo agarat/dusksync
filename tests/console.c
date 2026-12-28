@@ -1,11 +1,12 @@
 /* Runs the shared console code on a PC.
-   console sync config.ini save folder card|save [upload] | console watch | console config file | console url text */
+   console sync config.ini save folder card|save [upload] | console watch | console nincfg | console config file | console url text */
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
 
 #include "../consoles/common/http.h"
 #include "../consoles/common/tls.h"
+#include "../consoles/wii/source/nincfg.h"
 
 static struct config config;
 static struct url url;
@@ -32,8 +33,26 @@ static int watch_test(void)
 	return 0;
 }
 
+static int nincfg_test(void)
+{
+	uint8_t good[548] = {0x01, 0x07, 0x0C, 0xF6, 0, 0, 0, 9, 0, 0, 0, 9}, data[548];
+	strcpy((char *)good + 20, "/games/tp/game.iso");
+	memcpy(good + 536, "GZ2E", 4);
+	memcpy(data, good, 548);
+	assert(nincfg_autoboot(data, 548, "GZ2E") && data[11] == 0x89 && !nincfg_shared_card(data, 548));
+	data[11] = 9;
+	assert(!memcmp(data, good, 548)); /* nothing else changes */
+	assert(!nincfg_autoboot(data, 548, "GZ2P") && !nincfg_autoboot(data, 500, "GZ2E") && !nincfg_autoboot(NULL, 0, "GZ2E"));
+	data[10] = 0x20;
+	assert(nincfg_shared_card(data, 548));
+	data[0] = 0;
+	assert(!nincfg_autoboot(data, 548, "GZ2E") && !nincfg_shared_card(data, 548));
+	return 0;
+}
+
 int main(int argc, char **argv)
 {
+	if (!strcmp(argv[1], "nincfg")) return nincfg_test();
 	if (!strcmp(argv[1], "watch")) return watch_test();
 	if (!strcmp(argv[1], "url")) {
 		bool ok = url_parse(argv[2], &url);
@@ -42,7 +61,7 @@ int main(int argc, char **argv)
 	}
 	int line = config_read(argv[2], &config);
 	if (!strcmp(argv[1], "config")) {
-		printf("%d|%s|%s|%s|%s|%s|%d\n", line, config.server, config.key, config.save, config.language, config.region, config.open_game);
+		printf("%d|%s|%s|%s|%s|%s|%d%d\n", line, config.server, config.key, config.save, config.language, config.region, config.open_game, config.music);
 		return 0;
 	}
 	if (line || !url_parse(config.server, &url)) return 90;

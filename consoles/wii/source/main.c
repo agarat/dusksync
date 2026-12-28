@@ -1,4 +1,5 @@
 /* Dusksync for the Wii: syncs the Twilight Princess save and opens the game in Nintendont. */
+#include <asndlib.h>
 #include <fat.h>
 #include <gccore.h>
 #include <malloc.h>
@@ -13,6 +14,7 @@
 
 #include "dolboot.h"
 #include "http.h"
+#include "music_pcm.h"
 #include "nincfg.h"
 #include "tls.h"
 
@@ -115,6 +117,21 @@ static u8 *load_from_device(const char *path, size_t *len)
 	return load(full, len);
 }
 
+static void music(bool on)
+{
+	static bool playing;
+	if (on == playing) return;
+	playing = on;
+	if (on) {
+		ASND_Init();
+		ASND_SetInfiniteVoice(0, VOICE_MONO_16BIT_LE, 32000, 0, (void *)music_pcm, music_pcm_size, 110, 110);
+		ASND_Pause(0);
+	} else {
+		ASND_StopVoice(0);
+		ASND_End();
+	}
+}
+
 static void play(void)
 {
 	char problem[96] = "", loader[64];
@@ -130,6 +147,7 @@ static void play(void)
 	bool direct = nincfg_autoboot(settings, settings_len, game);
 	printf("\n%s\n", text(direct ? T_OPENING : T_MENU));
 	if (!direct) sleep(3);
+	music(false);
 	net_deinit();
 	WPAD_Shutdown();
 	fatUnmount(device);
@@ -193,8 +211,12 @@ int main(int argc, char **argv)
 
 	locate(argc ? argv[0] : NULL);
 	bool ready = prepare();
+	music(config.music || !ready);
 	for (int pressed = RETRY;; pressed = buttons()) {
-		if (pressed & EXIT) return 0;
+		if (pressed & EXIT) {
+			music(false);
+			return 0;
+		}
 		if (pressed & PLAY) play();
 		if (pressed & RETRY) {
 			skipped = false;

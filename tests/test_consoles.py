@@ -36,7 +36,7 @@ def build():
         subprocess.run(["ar", "rcs", library, *objects.glob("*.o")], check=True)
     program = objects / "console"
     subprocess.run(["gcc", "-std=gnu11", "-Wall", "-Wextra", "-g", "-fsanitize=address,undefined", "-DHTTP_TLS", *flags,
-                    ROOT / "tests/console.c", *(COMMON / f"{name}.c" for name in ("config", "text", "sync", "http", "tls")),
+                    ROOT / "tests/console.c", ROOT / "consoles/wii/source/nincfg.c", *(COMMON / f"{name}.c" for name in ("config", "text", "sync", "parse", "http", "tls")),
                     library, "-o", program], check=True)
     return program
 
@@ -54,6 +54,9 @@ class CodeTest(unittest.TestCase):
     def test_background_timing(self):
         self.output("watch")
 
+    def test_nintendont_settings(self):
+        self.output("nincfg")
+
     def test_addresses(self):
         for text, expected in {
             "https://saves.example": "2 saves.example 443 00000000", "https://saves.example:8443/": "2 saves.example 8443 00000000",
@@ -70,12 +73,12 @@ class CodeTest(unittest.TestCase):
     def test_configuration(self):
         good = "server = https://a.example\nkey = abc\n"
         for text, expected in {
-            good: "0|https://a.example|abc||auto|USA|1",
-            "\ufeff; note\r\n\r\nSERVER=https://a.example\r\n key =  abc \t\r\nlanguage = es ; note\r\nregion=EUR\r\nopen_game=no\r\n"
-            "save = sd:/my saves/a;b.raw # note": "0|https://a.example|abc|sd:/my saves/a;b.raw|es|EUR|0",
+            good: "0|https://a.example|abc||auto|USA|11",
+            "\ufeff; note\r\n\r\nSERVER=https://a.example\r\n key =  abc \t\r\nlanguage = es ; note\r\nregion=EUR\r\nopen_game=no\r\nMusic = no\r\n"
+            "save = sd:/my saves/a;b.raw # note": "0|https://a.example|abc|sd:/my saves/a;b.raw|es|EUR|00",
             "server = https://a.example": "-1", "": "-1", good + "keey = 1": "3", good + "\nregion = JAP": "4",
             "server = http://8.8.8.8\nkey = a": "1", "server = https://a.example\nkey = " + "k" * 128: "2",
-            "server = https://a.example\nkey = " + "k" * 900: "2", good + "language": "3", good + "key = a b": "3",
+            "server = https://a.example\nkey = " + "k" * 900: "2", good + "language": "3", good + "music = maybe": "3", good + "key = a b": "3",
         }.items():
             with self.subTest(text[:60]), tempfile.NamedTemporaryFile("w", encoding="utf-8", newline="") as file:
                 file.write(text)
