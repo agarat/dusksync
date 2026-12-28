@@ -65,6 +65,7 @@ class ServerTest(unittest.TestCase):
         if form == "card" and response.status == 200 and body:
             body = zlib.decompress(body)
         self.error = response.headers.get("X-Dusksync-Error")
+        self.summary = response.headers.get("X-Dusksync-Summary")
         return response.status, response.headers.get("X-Dusksync-Action"), response.headers.get("X-Dusksync-Version"), body
 
     def admin(self, method="GET", path="/", body=None, headers=()):
@@ -212,6 +213,25 @@ class SafetyTest(ServerTest):
         self.assertEqual((self.sync("den", form="card")[0], self.error), (422, "no_card"))
         self.assertEqual((self.sync("den", b"x" * 0x20000, form="card")[0], self.error), (422, "card_damaged"))
         self.assertEqual(self.sync("handheld")[1], "same")
+
+    def test_tells_what_the_current_save_has(self):
+        self.sync("handheld")
+        self.assertIsNone(self.summary)
+        version = self.sync("handheld", gci(300))[2]
+        self.assertEqual(self.summary, "0 300 handheld")
+        self.sync("pocket")
+        self.assertEqual(self.summary, "0 300 handheld")
+        self.assertEqual(self.sync("den", raw(gci(300)), version, form="card")[1], "same")
+        self.assertEqual(self.summary, "0 300 handheld")
+        self.assertEqual(self.sync("pocket", gci(2))[1], "conflict")
+        self.assertIsNone(self.summary)
+
+    def test_names_of_any_language_fit_in_an_answer(self):
+        keys = json.loads((self.folder / "data/keys.json").read_text())
+        keys["consoles"]["Salón\r\nX: 日本"] = {"type": "3ds", "key": sha("key-odd")}
+        (self.folder / "data/keys.json").write_text(json.dumps(keys))
+        self.assertEqual(self.sync("odd", gci(5))[1], "uploaded")
+        self.assertEqual(self.summary.encode("latin-1").decode(), "0 5 SalónX: 日本")
 
     def test_rejects_oversized_uploads_without_reading_them(self):
         response, _ = self.request("POST", "/sync/v1/save", None, {

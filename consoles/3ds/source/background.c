@@ -105,7 +105,7 @@ int main(void)
 
 	struct sync_watch watch = {last_save(), now() + SYNC_RETRY};
 	bool failing = false; /* without network it retries every minute: tell only the first time */
-	while (!wait_leave(10000000000LL)) {
+	while (!wait_leave(sync_wait(&watch, now()) * 1000000000LL)) {
 		if (!sync_due(&watch, last_save(), now())) continue;
 		enum text message = T_READ;
 		enum sync_result result = sync_upload(save, FOLDER, sync_is_gci, net_send, &message);

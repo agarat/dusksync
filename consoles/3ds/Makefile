@@ -10,16 +10,23 @@ COMMON := source/net.c $(addprefix ../common/,config.c text.c sync.c parse.c)
 
 all: app.elf background.elf app.smdh
 
-app.elf: source/main.c
+APP := source/ui.c ../common/screen.c
+
+app.elf: source/main.c $(APP) source/ui.h build/ui_data.o
 background.elf: source/background.c
 %.elf: $(COMMON) source/net.h $(wildcard ../common/*.h) build/ca_pem.o
-	$(CC) $(CFLAGS) $(filter source/main.c source/background.c,$^) $(COMMON) build/ca_pem.o -specs=3dsx.specs $(ARCH) -Wl,--gc-sections \
+	$(CC) $(CFLAGS) $(filter-out $(COMMON) %.h,$^) $(COMMON) -specs=3dsx.specs $(ARCH) -Wl,--gc-sections \
 		-L$(PORTLIBS)/lib -L$(DEVKITPRO)/libctru/lib -lcurl -lmbedtls -lmbedx509 -lmbedcrypto -lz -lctru -lm -o $@
 
 build/ca_pem.o: ../common/ca.pem
 	mkdir -p build
 	bin2s -a 4 -H build/ca_pem.h $< > build/ca_pem.s
 	$(CC) $(ARCH) -c build/ca_pem.s -o $@
+
+build/ui_data.o: $(wildcard ui/*)
+	mkdir -p build
+	bin2s -a 4 -H build/ui_data.h $^ > build/ui_data.s
+	$(CC) $(ARCH) -c build/ui_data.s -o $@
 
 app.smdh: icon.png
 	smdhtool --create "Dusksync" "One save across your consoles" "agarat" $< $@

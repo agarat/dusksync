@@ -41,6 +41,25 @@ def build():
     return program
 
 
+def build_screens():
+    """The screens of the 3DS, with the pictures that the console carries."""
+    folder = ROOT / "build/host"
+    folder.mkdir(parents=True, exist_ok=True)
+    with open(folder / "ui_data.h", "w") as file:
+        for data in sorted((ROOT / "consoles/3ds/ui").iterdir()):
+            file.write(f"static const unsigned char {data.name.replace('.', '_')}[] = {{{','.join(map(str, data.read_bytes()))}}};\n")
+    program = folder / "ui"
+    subprocess.run(["gcc", "-std=gnu11", "-Wall", "-Wextra", "-g", "-fsanitize=address,undefined", '-DVERSION="1.0.0"', "-I", COMMON, "-I", folder,
+                    ROOT / "tests/ui.c", ROOT / "consoles/3ds/source/ui.c", COMMON / "screen.c", COMMON / "text.c", "-o", program], check=True)
+    return program
+
+
+class ScreenTest(unittest.TestCase):
+    def test_every_message_fits(self):
+        result = subprocess.run([build_screens(), "check"], capture_output=True, text=True, timeout=60)
+        self.assertEqual((result.stdout, result.stderr, result.returncode), ("", "", 0))
+
+
 class CodeTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -119,6 +138,12 @@ class ConsoleTest(ServerTest):
         self.assertEqual([run_ds(), run_wii(), run_wii()], [UPLOADED, DOWNLOADED, SAME])
         self.assertEqual(card.extract(wii.read_bytes(), b"GZ2E01"), gci(2))
         self.assertEqual(sorted(p.name for p in folder.iterdir() if p.name != "ca.pem"), ["config.ini", "game.save", "version.txt"])
+
+    def test_the_app_tells_what_the_save_has(self):
+        _, _, run_switch = self.console("switch", gci(300))
+        _, _, run_ds = self.console("3ds")
+        run_switch(), run_ds()
+        self.assertEqual(self.said, "New save downloaded\n0 300 handheld")
 
     def test_a_wii_without_the_save(self):
         _, _, run_ds = self.console("3ds", gci(1))

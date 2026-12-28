@@ -73,6 +73,13 @@ def describe(gci):
     return found
 
 
+def summary(gci, console):
+    """What the apps show: quarters of a heart, rupees and the console it came from, of the slot saved last."""
+    last = max(describe(gci), key=lambda slot: slot.saved or datetime.min)
+    name = "".join(char for char in console if char.isprintable())
+    return f"{round(last.hearts * 4)} {last.rupees} {name}"
+
+
 def convert(data, change, fields):
     """Applies `change` to 64-bit tick fields of every used slot and rewrites the checksums.
 

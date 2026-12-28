@@ -98,6 +98,11 @@ class Store:
             row = db.execute("SELECT gci FROM versions WHERE hash = ?", (version,)).fetchone()
         return row and row[0]
 
+    def source(self, version):
+        """(save, console that sent it), or None."""
+        with closing(self._connect()) as db:
+            return db.execute("SELECT gci, console FROM versions WHERE hash = ?", (version,)).fetchone()
+
     def seen(self):
         with closing(self._connect()) as db:
             return dict(db.execute("SELECT name, seen FROM consoles"))

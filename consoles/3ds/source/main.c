@@ -4,9 +4,11 @@
 #include <string.h>
 
 #include "net.h"
+#include "ui.h"
 
 #define GAME 0x000400000D051000ULL /* Twilight Princess 3D */
-#define WAIT_FRAMES 180            /* time to read the result, or to leave before the game opens */
+#define WAIT 3000                  /* ms: time to read the result, or to leave before the game opens */
+#define GLOW 1200                  /* ms: the wolf slows down as it gets here without an answer */
 
 /* The process must not sync at the same time as the app. */
 static void stop_background(void)
@@ -30,58 +32,126 @@ static void choose_language(void)
 	text_language(language == CFG_LANGUAGE_ES ? "es" : "en");
 }
 
+static struct {
+	enum sync_result result;
+	enum text message;
+	volatile bool done;
+} last;
+
+/* In its own thread, so that the screen keeps moving. */
+static void sync_work(void *unused)
+{
+	last.result = sync_run(save, FOLDER, sync_is_gci, net_send, &last.message);
+	last.done = true;
+}
+
+/* The framebuffers go by columns, from the bottom up, in BGR. */
+static void show(gfxScreen_t screen, const struct canvas *canvas)
+{
+	uint8_t *out = gfxGetFramebuffer(screen, GFX_LEFT, NULL, NULL);
+	for (int x = 0; x < canvas->width; x++)
+		for (int y = canvas->height - 1; y >= 0; y--, out += 3) {
+			const uint8_t *in = canvas->rgb + (y * canvas->width + x) * 3;
+			out[0] = in[2], out[1] = in[1], out[2] = in[0];
+		}
+}
+
+static void frame(const struct ui *ui)
+{
+	static uint8_t top_pixels[400 * 240 * 3], bottom_pixels[320 * 240 * 3];
+	struct canvas top = {400, 240, top_pixels}, bottom = {320, 240, bottom_pixels};
+	ui_top(&top, ui);
+	ui_bottom(&bottom, ui);
+	show(GFX_TOP, &top);
+	show(GFX_BOTTOM, &bottom);
+	gfxFlushBuffers();
+	gfxSwapBuffers();
+	gspWaitForVBlank();
+}
+
+static enum ui_button pressed(const struct ui *ui)
+{
+	hidScanInput();
+	u32 keys = hidKeysDown();
+	if (ui->mood == UI_BUSY) return UI_NONE;
+	if (keys & KEY_START) return UI_EXIT;
+	if (keys & KEY_A) return UI_PLAY;
+	if (keys & KEY_X && ui->can_retry) return UI_RETRY;
+	if (!(keys & KEY_TOUCH)) return UI_NONE;
+	touchPosition touch;
+	hidTouchRead(&touch);
+	return ui_touch(ui, touch.px, touch.py);
+}
+
+static void finish(struct ui *ui, char *detail, int size)
+{
+	bool good = last.result != SYNC_CONFLICT && last.result != SYNC_ERROR;
+	ui->mood = good ? UI_LIT : UI_FAIL;
+	ui->title = text(last.message);
+	if (good) ui_summary(detail, size, sync_summary);
+	else snprintf(detail, size, "%s", text(last.result == SYNC_CONFLICT ? T_CHOOSE : T_SAFE));
+}
+
 int main(void)
 {
 	gfxInitDefault();
-	consoleInit(GFX_TOP, NULL);
-	printf("Dusksync " VERSION "\n\n");
 	choose_language();
 	bool pm = R_SUCCEEDED(pmAppInit());
 	if (pm) stop_background();
 	int line = net_settings();
 	if (*config.language && strcmp(config.language, "auto")) text_language(config.language);
 	bool network = !line && net_start(0x100000), play = false;
-	int countdown = 0;
 
-	for (u32 pressed = KEY_X; aptMainLoop(); pressed = hidKeysDown()) {
-		if (pressed & KEY_START) break;
-		if (pressed & KEY_A || (countdown && !--countdown)) {
+	char title[160], detail[160];
+	struct ui ui = {.can_retry = true, .detail = detail};
+	Thread worker = NULL;
+	u64 start = 0, opens = 0; /* opens: when the game does, or 0 */
+	for (enum ui_button button = UI_RETRY; aptMainLoop(); button = pressed(&ui)) {
+		if (button == UI_EXIT) break;
+		if (button == UI_PLAY || (opens && osGetTime() >= opens)) {
 			play = true;
 			break;
 		}
-		if (pressed & KEY_X) {
-			enum text message = T_NETWORK;
-			enum sync_result result = SYNC_ERROR;
+		if (button == UI_RETRY) {
+			last.result = SYNC_ERROR, last.message = T_NETWORK, last.done = false;
+			opens = ui.glow = detail[0] = 0, start = osGetTime();
+			ui.mood = UI_BUSY, ui.title = text(T_SYNCING);
 			if (line) {
-				printf(text(line < 0 ? T_CONFIG_MISSING : T_CONFIG_LINE), line);
-				printf(":\n" FOLDER "/config.ini\n");
-			} else {
-				printf("%s\n", text(T_SYNCING));
-				if (network) result = sync_run(save, FOLDER, sync_is_gci, net_send, &message);
-				printf("\n%s.\n", text(message));
+				ui.mood = UI_FAIL, ui.title = title, ui.can_retry = false;
+				snprintf(title, sizeof(title), text(line < 0 ? T_CONFIG_MISSING : T_CONFIG_LINE), line);
+				strcpy(detail, FOLDER "/config.ini");
+			} else if (!network || !(worker = threadCreate(sync_work, NULL, 0x10000, 0x31, -2, false))) {
+				finish(&ui, detail, sizeof(detail));
 			}
-			if (result == SYNC_CONFLICT) printf("%s\n", text(T_CHOOSE));
-			if (result == SYNC_ERROR) printf("%s\n", text(T_SAFE));
-			countdown = result == SYNC_CONFLICT || result == SYNC_ERROR || !config.open_game ? 0 : WAIT_FRAMES;
-			if (countdown) printf("\n%s\n", text(T_OPENING));
-			printf("\n%s\n", text(T_KEYS_3DS));
 		}
-		gfxFlushBuffers();
-		gfxSwapBuffers();
-		gspWaitForVBlank();
-		hidScanInput();
+		if (ui.mood == UI_BUSY) {
+			int spent = osGetTime() - start;
+			if (!last.done) ui.glow = 90 * spent / (spent + GLOW);
+			else if ((ui.glow += 3) >= 100 || last.result == SYNC_ERROR || last.result == SYNC_CONFLICT) {
+				threadJoin(worker, U64_MAX);
+				threadFree(worker);
+				worker = NULL;
+				finish(&ui, detail, sizeof(detail));
+				if (ui.mood == UI_LIT && config.open_game) opens = osGetTime() + WAIT;
+			}
+		}
+		u64 now = osGetTime();
+		ui.opening = !opens ? 0 : now >= opens ? 100 : 100 - (int)(opens - now) * 99 / WAIT;
+		frame(&ui);
+	}
+	if (worker) {
+		threadJoin(worker, U64_MAX);
+		threadFree(worker);
 	}
 	if (network) net_stop();
 	if (play) {
 		Result result = line ? 0 : pm ? start_background() : -1;
 		if (R_FAILED(result)) {
-			printf("\n%s (%08lX)\n\n%s\n", text(T_NO_BACKGROUND), result, text(T_KEYS_3DS));
-			while (aptMainLoop()) {
-				gspWaitForVBlank();
-				hidScanInput();
-				if (hidKeysDown() & KEY_START) play = false;
-				if (hidKeysDown() & (KEY_A | KEY_START)) break;
-			}
+			snprintf(detail, sizeof(detail), "%s (%08lX)", text(T_OPEN_AGAIN), result);
+			ui = (struct ui){.mood = UI_FAIL, .title = text(T_NO_BACKGROUND), .detail = detail};
+			enum ui_button button = UI_NONE;
+			while (aptMainLoop() && (button = pressed(&ui)) == UI_NONE) frame(&ui);
+			play = button == UI_PLAY;
 		}
 		if (play) aptSetChainloader(GAME, MEDIATYPE_SD);
 	}

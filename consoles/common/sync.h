@@ -14,7 +14,7 @@ enum sync_result { SYNC_SAME, SYNC_UPLOADED, SYNC_DOWNLOADED, SYNC_CONFLICT, SYN
 
 struct sync_reply {
 	int status;
-	char action[16], version[65], error[32];
+	char action[16], version[65], error[32], summary[96];
 	const uint8_t *body;
 	size_t len;
 	uint8_t *raw; /* the whole answer, headers included; whoever receives it frees it */
@@ -35,6 +35,9 @@ bool sync_is_card(const uint8_t *data, size_t len);
 /* folder: where version.txt and the backups go. *message always gets something to show. */
 enum sync_result sync_run(const char *save, const char *folder, sync_valid valid, sync_send send, enum text *message);
 
+/* What the server says of the current save after the last sync: quarters of a heart, rupees and console. May be empty. */
+extern char sync_summary[96];
+
 /* The same with the game open: it only uploads and never touches the save. */
 enum sync_result sync_upload(const char *save, const char *folder, sync_valid valid, sync_send send, enum text *message);
 
@@ -46,6 +49,7 @@ struct sync_watch {
 	int64_t due;
 };
 bool sync_due(struct sync_watch *watch, uint32_t saved, int64_t now);
+int sync_wait(const struct sync_watch *watch, int64_t now); /* how long to sleep before looking again */
 void sync_done(struct sync_watch *watch, enum sync_result result, int64_t now);
 
 #ifdef __cplusplus

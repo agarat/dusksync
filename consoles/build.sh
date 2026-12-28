@@ -28,7 +28,7 @@ wii() {
 }
 
 # Raise it in every release: it is how the 3DS tells an update from the version that it has.
-title_version=1025
+title_version=1026
 
 # The Homebrew Channel refuses a program that ends higher in memory. Dolphin does not check it.
 wii_fits() {

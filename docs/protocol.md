@@ -28,6 +28,8 @@ Clocks do not take part: those of the consoles are often wrong.
 | 409 | `X-Dusksync-Action: conflict` |
 | 401, 400, 413, 422 | `X-Dusksync-Error` says why: `unauthorized`, `bad_request`, `too_large`, `wrong_region`, `not_a_save`, `empty_save`, `save_damaged`, `no_card`, `card_damaged` or `card_full` |
 
+`X-Dusksync-Summary`, optional and with 200, describes the current save to show it: quarters of a heart, rupees and the name in UTF-8 of the console that saved it, as in `20 300 Living room`.
+
 `X-Dusksync-Version` is the new base: the SHA-256 of the save's data without the 64-byte `.gci` header, or empty if the server has no saves. Store it only after `same`, `uploaded`, or once the downloaded file is in place.
 
 An answer without these headers does not come from Dusksync: leave the save alone. `GET /sync/health` answers `ok`, without a key.

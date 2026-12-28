@@ -8,6 +8,8 @@
 #define PATH_LEN 320
 #define HEX "0123456789abcdef"
 
+char sync_summary[96];
+
 bool sync_is_gci(const uint8_t *data, size_t len)
 {
 	(void)data;
@@ -123,6 +125,7 @@ static enum sync_result run(const char *save, const char *folder, sync_valid val
 	}
 
 	struct sync_reply reply = {0};
+	sync_summary[0] = 0;
 	enum sync_result result = SYNC_ERROR;
 	bool remember = false;
 	if (!send(local, len, base, &reply, message)) {
@@ -141,6 +144,7 @@ static enum sync_result run(const char *save, const char *folder, sync_valid val
 			if (!remember) *message = T_WRITE, result = SYNC_ERROR;
 		}
 	}
+	if (result != SYNC_ERROR) strcpy(sync_summary, reply.summary);
 	/* If this fails, next time the server recognizes the save by its contents. */
 	if (remember && strcmp(base, reply.version)) write_file(path, reply.version, strlen(reply.version));
 	free(reply.raw);
@@ -165,6 +169,12 @@ bool sync_due(struct sync_watch *watch, uint32_t saved, int64_t now)
 		watch->due = now + SYNC_SETTLE;
 	}
 	return now >= watch->due;
+}
+
+int sync_wait(const struct sync_watch *watch, int64_t now)
+{
+	int64_t left = watch->due - now;
+	return left > 10 ? 10 : left < 1 ? 1 : left;
 }
 
 void sync_done(struct sync_watch *watch, enum sync_result result, int64_t now)

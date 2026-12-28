@@ -85,9 +85,9 @@ static bool network_up(void)
 
 static bool send_card(const void *body, size_t len, const char *base, struct sync_reply *reply, enum text *error)
 {
-	printf("%s\n", text(T_CONNECTING));
+	printf("%s\n", text_plain(T_CONNECTING));
 	if (!network_up()) return *error = T_OFFLINE, false;
-	printf("%s\n", text(T_SYNCING));
+	printf("%s\n", text_plain(T_SYNCING));
 	return http_post_card(&url, "/sync/v1/card", config.key, body, len, base, reply, error);
 }
 
@@ -123,13 +123,13 @@ static void play(void)
 	snprintf(loader, sizeof(loader), "%s/apps/Nintendont/boot.dol", device);
 	u8 *dol = load(loader, &dol_len), *settings = load_from_device("/nincfg.bin", &settings_len);
 	if (!dol || dol_validate(dol, dol_len, problem, sizeof(problem))) {
-		printf("\n%s: %s\n", text(T_NO_LOADER), *problem ? problem : loader);
+		printf("\n%s: %s\n", text_plain(T_NO_LOADER), *problem ? problem : loader);
 		free(dol);
 		free(settings);
 		return;
 	}
 	bool direct = nincfg_autoboot(settings, settings_len, game);
-	printf("\n%s\n", text(direct ? T_OPENING : T_MENU));
+	printf("\n%s\n", text_plain(direct ? T_OPENING : T_MENU));
 	if (!direct) sleep(3);
 	if (channel_installed()) channel_return(); /* leaving the game opens Dusksync, which uploads the save */
 	net_deinit();
@@ -161,8 +161,8 @@ static bool prepare(void)
 	}
 	if (strcmp(config.language, "auto") && *config.language) text_language(config.language);
 	if (line) {
-		if (line < 0) printf("%s:\n%s/config.ini\n", text(T_CONFIG_MISSING), folder);
-		else printf(text(T_CONFIG_LINE), line), printf(".\n");
+		if (line < 0) printf("%s:\n%s/config.ini\n", text_plain(T_CONFIG_MISSING), folder);
+		else printf(text_plain(T_CONFIG_LINE), line), printf(".\n");
 		return false;
 	}
 	url_parse(config.server, &url);
@@ -207,11 +207,11 @@ int main(int argc, char **argv)
 			if (ready) {
 				enum text message = T_READ;
 				enum sync_result result = sync_run(save, folder, sync_is_card, send_card, &message);
-				printf("\n%s.\n", text(message));
-				if (result == SYNC_CONFLICT) printf("%s\n", text(T_CHOOSE));
-				if (result == SYNC_ERROR) printf("%s\n", text(T_SAFE));
+				printf("\n%s.\n", text_plain(message));
+				if (result == SYNC_CONFLICT) printf("%s\n", text_plain(T_CHOOSE));
+				if (result == SYNC_ERROR) printf("%s\n", text_plain(T_SAFE));
 			}
-			printf("\n%s\n", text(T_KEYS_WII));
+			printf("\n%s\n", text_plain(T_KEYS_WII));
 		}
 		VIDEO_WaitVSync();
 	}

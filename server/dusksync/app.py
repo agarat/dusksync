@@ -156,8 +156,11 @@ class Handler(BaseHTTPRequestHandler):
             logging.info("%s: %s", name, error.code)
             return self.fail(error.code, 422)
         logging.info("%s: %s %s", name, action, version[:8])
+        extra = {}
+        if action != "conflict" and (source := self.server.store.source(version)):
+            extra["X_Dusksync_Summary"] = save.summary(*source).encode().decode("latin-1")  # travels in UTF-8
         return self.reply(409 if action == "conflict" else 200, download or b"",
-                          X_Dusksync_Action=action, X_Dusksync_Version=version)
+                          X_Dusksync_Action=action, X_Dusksync_Version=version, **extra)
 
     def choose(self):
         if not self.is_admin():

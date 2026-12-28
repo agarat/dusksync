@@ -30,6 +30,13 @@ static int watch_test(void)
 	assert(!sync_due(&watch, 9, 200015 + SYNC_SETTLE - 1) && sync_due(&watch, 9, 200015 + SYNC_SETTLE));
 	sync_done(&watch, SYNC_ERROR, 300000);
 	assert(!sync_due(&watch, 9, 300000 + SYNC_RETRY - 1) && sync_due(&watch, 9, 300000 + SYNC_RETRY));
+	/* How long to sleep: often enough to notice a save, and exactly until it is due. */
+	watch = (struct sync_watch){.saved = 7, .due = INT64_MAX};
+	assert(sync_wait(&watch, 100) == 10);
+	sync_due(&watch, 8, 100);
+	assert(sync_wait(&watch, 100) == SYNC_SETTLE && sync_wait(&watch, 104) == SYNC_SETTLE - 4 && sync_wait(&watch, 500) == 1);
+	sync_done(&watch, SYNC_ERROR, 1000);
+	assert(sync_wait(&watch, 1000) == 10);
 	return 0;
 }
 
@@ -74,5 +81,6 @@ int main(int argc, char **argv)
 	enum text message = T_COUNT;
 	int result = (argc > 6 ? sync_upload : sync_run)(argv[3], argv[4], card ? sync_is_card : sync_is_gci, send_save, &message);
 	puts(text(message));
+	if (*sync_summary) puts(sync_summary);
 	return result;
 }

@@ -35,5 +35,6 @@ bool sync_parse(struct sync_reply *reply)
 	header(headers, "X-Dusksync-Action", reply->action, sizeof(reply->action));
 	header(headers, "X-Dusksync-Version", reply->version, sizeof(reply->version));
 	header(headers, "X-Dusksync-Error", reply->error, sizeof(reply->error));
+	header(headers, "X-Dusksync-Summary", reply->summary, sizeof(reply->summary));
 	return !*length || strtoul(length, NULL, 10) == reply->len;
 }
