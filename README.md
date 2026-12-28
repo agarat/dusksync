@@ -12,6 +12,10 @@
 
 All consoles must use the same region, USA or EUR.
 
+<p align="center"><img src="docs/images/wii.png" width="760" alt="The Wii app while it syncs, and with a new save from the Switch"></p>
+<p align="center"><img src="docs/images/3ds.png" width="560" alt="The 3DS app, with its two screens"></p>
+<p align="center"><img src="docs/images/server.png" width="640" alt="The server's page: the current save, the consoles and the history"></p>
+
 ## Your progress is safe
 
 - The server compares contents, not clocks. An old save never replaces a newer one by accident.

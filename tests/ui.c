@@ -1,4 +1,4 @@
-/* Draws the screens of the 3DS, or with -DWII the one of the Wii, on a PC. ui check: every message fits. ui show mood glow opening title detail: a PPM. */
+/* Draws the screens of the 3DS, or with -DWII the one of the Wii, on a PC. ui check: every message fits. ui show mood glow opening title detail: a PPM, in English. */
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -29,7 +29,7 @@ int main(int argc, char **argv)
 	char out[160];
 	if (!strcmp(argv[1], "show")) {
 		struct ui ui = {atoi(argv[2]), atoi(argv[3]), argv[5], argv[6], atoi(argv[4]), true};
-		text_language("es");
+		text_language("en");
 		ui_clear(&top);
 		ui_status(&top, &ui);
 #ifdef WII

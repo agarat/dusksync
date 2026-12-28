@@ -12,6 +12,10 @@
 
 Todas las consolas deben usar la misma región, USA o EUR.
 
+<p align="center"><img src="docs/images/wii.png" width="760" alt="La app de Wii mientras sincroniza, y con una partida nueva de la Switch"></p>
+<p align="center"><img src="docs/images/3ds.png" width="560" alt="La app de 3DS, con sus dos pantallas"></p>
+<p align="center"><img src="docs/images/server.png" width="640" alt="La página del servidor: la partida vigente, las consolas y el historial"></p>
+
 ## Tu avance está a salvo
 
 - El servidor compara el contenido, no los relojes. Una partida vieja nunca reemplaza por accidente a una más nueva.
