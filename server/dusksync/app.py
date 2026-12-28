@@ -2,6 +2,7 @@
 import base64
 import binascii
 import logging
+import sys
 import threading
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -39,6 +40,8 @@ class Server(ThreadingHTTPServer):
             self.slots.release()
 
     def handle_error(self, request, client_address):
+        if isinstance(sys.exception(), ConnectionError):
+            return logging.info("the connection was cut before the answer")
         logging.exception("request failed")
 
 

@@ -59,7 +59,7 @@ private:
     crosssave::LocalSnapshot m_sent;  // what was sent: digest and data of other mods
     int64_t m_time = 0;
     bool m_busy = false;
-    bool m_failing = false;  // to tell only once that there is no network
+    int m_failures = 0;  // in a row, for lack of network: only the second one is announced
 };
 
 }  // namespace dusksync

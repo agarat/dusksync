@@ -11,6 +11,7 @@ namespace dusksave = crosssave::dusksave;
 constexpr int64_t kAfterSaveMs = 4000;  // the game may write several times in a row
 constexpr int64_t kNotReadyMs = 5000;
 constexpr int64_t kMenuMs = 2000;
+constexpr int64_t kFirstRetryMs = 10000;  // a short cut: nothing to announce yet
 constexpr int64_t kOfflineMs = 60000;
 
 bool valid_version(const std::string& text) {
@@ -77,12 +78,11 @@ void Sync::start() {
 void Sync::received(const Reply& reply) {
     m_busy = false;
     if (!reply.ok || reply.status >= 500) {
-        if (!m_due) m_due = m_time + kOfflineMs;
-        const bool first = !m_failing;
-        m_failing = true;
-        return say(m_words.offline, first);
+        if (!m_due) m_due = m_time + (m_failures ? kOfflineMs : kFirstRetryMs);
+        const bool second = ++m_failures == 2;
+        return say(m_words.offline, second);
     }
-    m_failing = false;
+    m_failures = 0;
     if (reply.status == 409 && reply.action == "conflict")
         return say(m_words.conflict, true);
     if (reply.status != 200)

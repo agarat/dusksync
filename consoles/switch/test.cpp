@@ -126,6 +126,10 @@ int main() {
       Game g; g.head = gci(1); g.console.save = gci(1); g.sync.now(); g.run(5);
       g.offline = true; g.play(2); g.run(600); CHECK(g.requests >= 5 && g.requests <= 15);
       g.offline = false; g.run(120); CHECK(g.head == gci(2)); CHECK(g.notices == 2); }
+    { std::puts("a cut of a few seconds is not announced");
+      Game g; g.head = gci(1); g.console.save = gci(1); g.offline = true; g.sync.now(); g.run(5); CHECK(g.requests == 1);
+      CHECK(g.notices == 0); g.offline = false; g.run(15); CHECK(g.requests == 2); CHECK(g.notices == 0);
+      CHECK(g.sync.message() == dusksync::kEnglish.same); }
     { std::puts("a rejected key is not tried again until the next save");
       Game g; g.console.save = gci(1); g.forced = 401; g.error = "unauthorized"; g.sync.now(); g.run(600); CHECK(g.requests == 1);
       CHECK(g.console.record.empty());
