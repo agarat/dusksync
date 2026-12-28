@@ -2,7 +2,7 @@
 
 **Una sola partida de *Twilight Princess* en tu Wii, tu New 3DS y tu Switch.** Guarda en una consola y sigue en otra. Tu propio servidor conserva la partida y su historial.
 
-[Read in English](README.md)
+**[Descargar](https://github.com/agarat/dusksync/releases)** · [Guía de instalación](docs/install.es.md) · [Read in English](README.md)
 
 | Consola | Juego | Cómo sincroniza |
 | --- | --- | --- |

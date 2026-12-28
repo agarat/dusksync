@@ -56,7 +56,7 @@ Si tu certificado viene de una autoridad privada, ponla como `ca.pem` junto a `c
 
 ## 2. Las consolas
 
-Descarga el zip de cada consola desde la página de versiones, o [compílalas](#compilar-las-apps). Descomprímelo en la raíz de la tarjeta SD, junto con el `config.ini` del paso anterior.
+Descarga el zip de cada consola desde la [página de versiones](https://github.com/agarat/dusksync/releases), o [compílalas](#compilar-las-apps). Descomprímelo en la raíz de la tarjeta SD, junto con el `config.ini` del paso anterior.
 
 ### Wii
 

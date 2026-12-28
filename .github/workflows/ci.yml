@@ -31,3 +31,28 @@ jobs:
         with:
           name: apps
           path: dist/*.zip
+  # A tag such as v1.0.0-beta.1 publishes the downloads of that commit.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: apps
+          path: apps
+      - run: |
+          version=$(python3 -c 'import sys; sys.path.insert(0, "server"); import dusksync; print(dusksync.__version__)')
+          tag=$(sed -E 's/^v//; s/-beta\./b/' <<< "$GITHUB_REF_NAME")
+          [ "$tag" = "$version" ] || { echo "The tag is $tag and the code says $version"; exit 1; }
+          cd apps
+          for console in wii 3ds switch; do [ -f "dusksync-$console-$version.zip" ]; done
+          sha256sum -- *.zip > SHA256SUMS
+          sed "s/@VERSION@/$version/g; s/@TAG@/$GITHUB_REF_NAME/g" ../.github/release.md > ../notes.md
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Dusksync ${GITHUB_REF_NAME#v}" --notes-file ../notes.md \
+            $([[ $GITHUB_REF_NAME == *-* ]] && echo --prerelease) *.zip SHA256SUMS

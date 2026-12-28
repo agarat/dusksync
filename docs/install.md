@@ -56,7 +56,7 @@ If your certificate comes from a private authority, put it as `ca.pem` next to `
 
 ## 2. The consoles
 
-Download the zip of each console from the releases page, or [build them](#build-the-apps). Unzip it at the root of the SD card, along with the `config.ini` from the previous step.
+Download the zip of each console from the [releases page](https://github.com/agarat/dusksync/releases), or [build them](#build-the-apps). Unzip it at the root of the SD card, along with the `config.ini` from the previous step.
 
 ### Wii
 

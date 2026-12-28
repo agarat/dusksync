@@ -2,7 +2,7 @@
 
 **One *Twilight Princess* save across your Wii, New 3DS and Switch.** Save on one console and continue on another. Your own server keeps the save and its history.
 
-[Leer en español](README.es.md)
+**[Download](https://github.com/agarat/dusksync/releases)** · [Install guide](docs/install.md) · [Leer en español](README.es.md)
 
 | Console | Game | How it syncs |
 | --- | --- | --- |
