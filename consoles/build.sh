@@ -21,7 +21,7 @@ consoles/common/get-mbedtls.sh build
 run() { docker run --rm --network none -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/w -v "$dusk":/dusk:ro -w "/w/$1" --entrypoint bash "$2" -lc "$3"; }
 
 wii() {
-	run consoles/wii $PPC "make clean && make -j4 VERSION=$version"
+	run consoles/wii $PPC "make clean && make -j4 VERSION=$version" && wii_fits
 	out=dist/wii/apps/dusksync; mkdir -p $out
 	cp consoles/wii/{boot.dol,icon.png,LICENSE-dolboot.txt} build/mbedtls/LICENSE $out; mv $out/LICENSE $out/LICENSE-mbedtls.txt
 	sed "s/@VERSION@/$version/" consoles/wii/meta.xml > $out/meta.xml
@@ -29,6 +29,17 @@ wii() {
 
 # Raise it in every release: it is how the 3DS tells an update from the version that it has.
 title_version=1025
+
+# The Homebrew Channel refuses a program that ends higher in memory. Dolphin does not check it.
+wii_fits() {
+	python3 - consoles/wii/boot.dol <<'P'
+import struct, sys
+header = struct.unpack(">54I", open(sys.argv[1], "rb").read(216))
+start, end = min(filter(None, header[18:36])), max(a + s for a, s in zip(header[18:36], header[36:54]))
+if start < 0x80003400 or end > 0x81330000 - 1 - 1024:
+    raise SystemExit(f"boot.dol: {start:#x} to {end:#x} is outside of what the Homebrew Channel loads")
+P
+}
 
 ds() {
 	run consoles/3ds $ARM "make clean && make -j4 VERSION=$version"

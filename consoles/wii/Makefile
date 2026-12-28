@@ -3,8 +3,8 @@ include $(DEVKITPPC)/wii_rules
 
 MBEDTLS ?= ../../build/mbedtls
 VERSION ?= dev
-# The app loads high in memory so that Nintendont can be copied below it before the jump.
-LOAD_ADDR := 0x81200000
+# The app loads above the 8 MB where Nintendont is copied before the jump. See wii_fits in build.sh for the upper limit.
+LOAD_ADDR := 0x80800000
 FLAGS := -O2 $(MACHDEP) -ffunction-sections -fdata-sections -I$(MBEDTLS)/include -I../common -Ibuild -I$(LIBOGC_INC) \
 	-DMBEDTLS_USER_CONFIG_FILE='"tls_config.h"'
 CFLAGS := $(FLAGS) -Wall -Wextra -Wno-unused-parameter -DHTTP_TLS -DLOAD_ADDR=$(LOAD_ADDR)u -DVERSION='"$(VERSION)"'
