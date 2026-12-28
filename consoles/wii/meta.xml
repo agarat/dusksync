@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<app version="1">
+	<name>Dusksync</name>
+	<coder>agarat</coder>
+	<version>@VERSION@</version>
+	<short_description>One save across your consoles</short_description>
+	<long_description>Syncs your Twilight Princess save with your own server and opens the game in Nintendont. When you finish playing, open Dusksync again to upload your progress.
+
+Fan project, not affiliated with Nintendo.</long_description>
+	<no_ios_reload/>
+	<ahb_access/>
+</app>

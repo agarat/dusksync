@@ -18,7 +18,7 @@ from dusksync import app, card, config, store
 from samples import EMPTY, as_port, card_without_save, entry, gci, ticks, zelda_card
 from samples import save as save_data
 
-CONSOLES = {"living room": "wii", "handheld": "switch", "pocket": "3ds"}
+CONSOLES = {"den": "wii", "handheld": "switch", "pocket": "3ds"}
 
 
 def raw(content):
@@ -111,7 +111,7 @@ class SyncTest(ServerTest):
 
     def test_nothing_anywhere(self):
         self.assertEqual(self.sync("handheld"), (200, "same", "", b""))
-        self.assertEqual(self.sync("living room", card_without_save(), form="card"), (200, "same", "", b""))
+        self.assertEqual(self.sync("den", card_without_save(), form="card"), (200, "same", "", b""))
 
     def test_saves_survive_a_restart(self):
         _, _, version, _ = self.sync("handheld", gci(1))
@@ -119,22 +119,22 @@ class SyncTest(ServerTest):
         self.assertEqual(self.sync("pocket"), (200, "download", version, gci(1)))
 
     def test_card_is_converted_both_ways(self):
-        _, _, first, _ = self.sync("living room", raw(gci(1)), form="card")
+        _, _, first, _ = self.sync("den", raw(gci(1)), form="card")
         self.assertEqual(self.sync("handheld")[3], gci(1))
         _, _, second, _ = self.sync("handheld", gci(2), first)
-        self.assertEqual(self.sync("living room", raw(gci(1)), first, "card"),
+        self.assertEqual(self.sync("den", raw(gci(1)), first, "card"),
                          (200, "download", second, card.insert(raw(gci(1)), gci(2))))
 
     def test_a_card_without_the_save_receives_it(self):
         self.sync("handheld", gci(1))
-        _, action, version, content = self.sync("living room", card_without_save(), form="card")
+        _, action, version, content = self.sync("den", card_without_save(), form="card")
         self.assertEqual(action, "download")
-        self.assertEqual(self.sync("living room", content, version, "card")[1], "same")
+        self.assertEqual(self.sync("den", content, version, "card")[1], "same")
 
     def test_port_checksums_do_not_make_a_different_save(self):
         _, _, version, _ = self.sync("pocket", as_port(gci(1)))
         self.assertEqual(self.sync("pocket", as_port(gci(1)), version)[1], "same")
-        self.assertEqual(self.sync("living room", raw(gci(1)), version, "card")[1], "same")
+        self.assertEqual(self.sync("den", raw(gci(1)), version, "card")[1], "same")
 
 
 class ClockTest(ServerTest):
@@ -176,10 +176,10 @@ class ConflictTest(ServerTest):
 
     def test_a_conflict_that_arrived_later_still_waits(self):
         shown = self.shown()
-        self.sync("living room", raw(gci(4)), self.first, "card")
+        self.sync("den", raw(gci(4)), self.first, "card")
         self.choose(self.second, shown)
         self.assertEqual(self.sync("pocket", gci(3), self.first)[1], "download")
-        self.assertEqual(self.sync("living room", raw(gci(4)), self.first, "card")[1], "conflict")
+        self.assertEqual(self.sync("den", raw(gci(4)), self.first, "card")[1], "conflict")
 
 
 class SafetyTest(ServerTest):
@@ -197,8 +197,8 @@ class SafetyTest(ServerTest):
         for code, content in {"wrong_region": gci(1, game=b"GZ2P"), "not_a_save": b"x" * 100, "empty_save": blank}.items():
             with self.subTest(code):
                 self.assertEqual((self.sync("handheld", content)[0], self.error), (422, code))
-        self.assertEqual((self.sync("living room", form="card")[0], self.error), (422, "no_card"))
-        self.assertEqual((self.sync("living room", b"x" * 0x20000, form="card")[0], self.error), (422, "card_damaged"))
+        self.assertEqual((self.sync("den", form="card")[0], self.error), (422, "no_card"))
+        self.assertEqual((self.sync("den", b"x" * 0x20000, form="card")[0], self.error), (422, "card_damaged"))
         self.assertEqual(self.sync("handheld")[1], "same")
 
     def test_rejects_oversized_uploads_without_reading_them(self):
@@ -272,7 +272,7 @@ class HistoryTest(ServerTest):
         self.assertEqual(self.sync("pocket", gci(100))[1], "conflict")
         self.choose(self.sync("pocket")[2])
         self.assertEqual(self.sync("pocket")[3], gci(6))
-        self.assertEqual(self.sync("living room", raw(gci(0)), first, "card")[1], "conflict")
+        self.assertEqual(self.sync("den", raw(gci(0)), first, "card")[1], "conflict")
 
     def test_restoring_an_old_version_keeps_it(self):
         _, _, first, _ = self.sync("handheld", gci(0))
