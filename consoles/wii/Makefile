@@ -14,8 +14,8 @@ LIBRARY := $(patsubst $(MBEDTLS)/library/%.c,build/mbedtls/%.o,$(wildcard $(MBED
 boot.dol: boot.elf
 	elf2dol $< $@
 
-boot.elf: $(SOURCES) $(wildcard source/*.h ../common/*.h) build/ca_pem.o build/music.o $(LIBRARY)
-	$(CC) $(CFLAGS) $(SOURCES) build/ca_pem.o build/music.o $(LIBRARY) $(MACHDEP) -Wl,--gc-sections,--section-start,.init=$(LOAD_ADDR) \
+boot.elf: $(SOURCES) $(wildcard source/*.h ../common/*.h) build/ca_pem.o build/sound.o $(LIBRARY)
+	$(CC) $(CFLAGS) $(SOURCES) build/ca_pem.o build/sound.o $(LIBRARY) $(MACHDEP) -Wl,--gc-sections,--section-start,.init=$(LOAD_ADDR) \
 		-L$(LIBOGC_LIB) -lasnd -lwiiuse -lbte -lfat -logc -lm -o $@
 
 build/ca_pem.o: ../common/ca.pem
@@ -24,11 +24,11 @@ build/ca_pem.o: ../common/ca.pem
 	bin2s -a 4 -H build/ca_pem.h build/ca.pem > build/ca_pem.s
 	$(CC) $(MACHDEP) -c build/ca_pem.s -o $@
 
-build/music.o: music.wav
+build/sound.o: sound.wav
 	mkdir -p build
-	tail -c +45 $< > build/music.pcm # without the header of the .wav
-	bin2s -a 32 -H build/music_pcm.h build/music.pcm > build/music.s
-	$(CC) $(MACHDEP) -c build/music.s -o $@
+	tail -c +45 $< > build/sound.pcm # without the header of the .wav
+	bin2s -a 32 -H build/sound_pcm.h build/sound.pcm > build/sound.s
+	$(CC) $(MACHDEP) -c build/sound.s -o $@
 
 build/mbedtls/%.o: $(MBEDTLS)/library/%.c ../common/tls_config.h
 	mkdir -p build/mbedtls

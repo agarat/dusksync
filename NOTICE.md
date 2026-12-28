@@ -9,6 +9,7 @@
 | `cross_save`, from [Alek's Ultimate NX Edition](https://github.com/Alexgg1014/The-Legend-of-Zelda-Twilight-Princess-Alek-s-Ultimate-NX-Edition) | Switch mod | CC0 |
 | [miniz](https://github.com/richgel999/miniz) | Switch mod | MIT |
 | Root certificates from Mozilla's list | `consoles/common/ca.pem` | MPL 2.0 |
+| [FluidR3 GM](https://packages.debian.org/fluid-soundfont-gm) instruments, by Frank Wen | Recording of the music | MIT |
 | URW Gothic, as outlines | Logo and icons | AGPL with font exception |
 
-The music is original, written for Dusksync in `art/music.py`.
+The music is an original composition, written for Dusksync in `art/music.py`.

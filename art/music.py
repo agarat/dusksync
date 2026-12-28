@@ -1,83 +1,123 @@
 #!/usr/bin/env python3
-"""Plays the music of Dusksync, an original melody for harp and ocarina, into the sounds of the Wii and the 3DS.
-Usage: music.py. Standard library only."""
+"""The music of Dusksync, an original piece for small orchestra. Writes the score as MIDI and records it with the
+FluidR3 instruments (MIT license). Needs fluidsynth, fluid-soundfont-gm and ffmpeg."""
 import array
-import math
 import random
+import subprocess
+import tempfile
 import wave
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-RATE = 32000
-NAMES = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+FONT = "/usr/share/sounds/sf2/FluidR3_GM.sf2"
+RATE, TICKS = 48000, 480
+NOTES = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+# name: channel, instrument, volume, pan, reverb
+PLAYERS = {
+    "horn": (2, 60, 88, 44, 85), "harp": (3, 46, 100, 40, 60),
+    "violins": (4, 48, 92, 46, 75), "strings": (5, 49, 84, 72, 80), "cellos": (6, 42, 84, 84, 65), "basses": (7, 43, 92, 90, 55),
+    "choir": (8, 52, 58, 64, 100), "timpani": (10, 47, 92, 64, 80), "celesta": (11, 8, 62, 34, 80),
+}
 
 
-def pitch(name):
-    """D4, F#5, Bb3 -> Hz"""
-    return 440 * 2 ** ((NAMES[name[0]] + name.count("#") - name.count("b") + 12 * int(name[-1]) - 57) / 12)
+def number(name):
+    return NOTES[name[0]] + name.count("#") - name.count("b") + 12 * (int(name[-1]) + 1)
 
 
-def harp(name, volume=.2):
-    f, length = pitch(name), 2.6
-    decay = 1.6 + f / 300
-    return [volume * min(1, i / 60) * math.exp(-decay * i / RATE) * (
-        math.sin(a := 2 * math.pi * f * i / RATE) + .45 * math.sin(2 * a) * math.exp(-4 * i / RATE)
-        + .22 * math.sin(3.01 * a) * math.exp(-8 * i / RATE)) for i in range(int(length * RATE))]
+class Score:
+    def __init__(self, tempo):
+        self.tempo, self.events, self.random = tempo, [], random.Random(7)
+        for channel, program, volume, pan, reverb in PLAYERS.values():
+            self.add(0, 0xC0 | channel, program)
+            for control, value in ((7, volume), (10, pan), (91, reverb), (93, 0), (11, 100)):
+                self.add(0, 0xB0 | channel, control, value)
+
+    def add(self, beat, *data):
+        self.events.append((max(0, round(beat * TICKS)), len(self.events), bytes(data)))
+
+    def note(self, player, beat, name, beats, loud, human=.012):
+        channel, key = PLAYERS[player][0], number(name)
+        start = beat + self.random.uniform(0, human)
+        self.add(start, 0x90 | channel, key, max(1, min(127, loud + self.random.randint(-4, 4))))
+        self.add(start + beats, 0x80 | channel, key, 0)
+
+    def swell(self, player, beat, beats, low, high):
+        """Breath: up and down again."""
+        for i in range(25):
+            t = i / 24
+            self.add(beat + beats * t, 0xB0 | PLAYERS[player][0], 11, round(low + (high - low) * (1 - (2 * t - 1) ** 2)))
+
+    def line(self, player, beat, notes, loud, joined=.97):
+        for item in notes.split():
+            name, beats = item.split(":")
+            if name != "-":
+                self.note(player, beat, name, float(beats) * joined, loud)
+            beat += float(beats)
+
+    def record(self, seconds):
+        """Samples, stereo and interleaved, from the start to that second."""
+        track, last = bytearray(b"\0\xff\x51\x03" + round(60e6 / self.tempo).to_bytes(3, "big")), 0
+        end = (max([round(seconds * self.tempo / 60 * TICKS)] + [e[0] for e in self.events]), 0, b"\xff\x2f\0")
+        for tick, _, data in sorted(self.events) + [end]:
+            delta, last = tick - last, tick
+            track += bytes(0x80 | delta >> shift & 127 for shift in (21, 14, 7) if delta >> shift) + bytes([delta & 127]) + data
+        with tempfile.TemporaryDirectory() as folder:
+            midi, sound = Path(folder, "score.mid"), Path(folder, "sound.raw")
+            midi.write_bytes(b"MThd\0\0\0\6\0\0\0\1" + TICKS.to_bytes(2, "big") + b"MTrk" + len(track).to_bytes(4, "big") + track)
+            subprocess.run(["fluidsynth", "-niq", "-r", str(RATE), "-g", ".5", "-o", "synth.chorus.active=0", "-o", "synth.polyphony=512",
+                            "-o", "synth.reverb.room-size=0.82", "-o", "synth.reverb.damp=0.35", "-o", "synth.reverb.width=0.9",
+                            "-o", "synth.reverb.level=0.75", "-T", "raw", "-O", "s16", "-F", sound, FONT, midi], check=True)
+            return array.array("h", sound.read_bytes())[:round(seconds * RATE) * 2]
 
 
-def ocarina(name, seconds, volume=.2):
-    f, noise, phase, breath, out = pitch(name), random.Random(1), 0, 0, []
-    count = int((seconds + .12) * RATE)
-    for i in range(count):
-        t = i / RATE
-        vibrato = .006 * min(1, max(0, t - .25) * 3) * math.sin(2 * math.pi * 5.2 * t)
-        phase += 2 * math.pi * f * (1 + vibrato - .012 * math.exp(-t * 40)) / RATE
-        breath += .15 * (noise.uniform(-1, 1) - breath)
-        shape = min(1, t / .06) * min(1, (count - i) / (.12 * RATE))
-        out.append(volume * shape * (math.sin(phase) + .12 * math.sin(2 * phase) + .05 * math.sin(3 * phase) + .06 * breath))
-    return out
+def level(samples, top=29000):
+    peak = max(max(samples), -min(samples))
+    return array.array("h", (round(v * top / peak) for v in samples))
 
 
-def play(events, seconds, loop):
-    """events: (start in seconds, samples). A loop keeps the tails: what sounds past the end returns at the start."""
-    size = int(seconds * RATE) // 16 * 16  # the Wii plays blocks of 32 bytes
-    mix = [0.0] * size
-    # Dry sound plus a few echoes: the room.
-    for delay, gain in ((0, 1), (.083, .22), (.137, .17), (.211, .13), (.307, .09), (.431, .06)):
-        for start, samples in events:
-            at = int((start + delay) * RATE)
-            for i, value in enumerate(samples):
-                if at + i < size or loop:
-                    mix[(at + i) % size] += gain * value
-    if not loop:
-        fade = int(.5 * RATE)
-        for i in range(fade):
-            mix[size - 1 - i] *= i / fade
-    top = max(map(abs, mix))
-    return array.array("h", (int(v / top * 26000) for v in mix))
+def save(name, samples, *options):
+    with tempfile.NamedTemporaryFile(suffix=".wav") as file:
+        with wave.open(file.name, "wb") as out:
+            out.setparams((2, 2, RATE, 0, "NONE", ""))
+            out.writeframes(samples.tobytes())
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", file.name, "-map_metadata", "-1", "-bitexact", *options, ROOT / name], check=True)
 
 
-def save(name, samples, channels, rate_divider=1):
-    with wave.open(str(ROOT / name), "wb") as file:
-        file.setparams((channels, 2, RATE // rate_divider, 0, "NONE", ""))
-        file.writeframes(array.array("h", (v for v in samples[::rate_divider] for _ in range(channels))).tobytes())
+def chord(score, beat, beats, loud, **notes):
+    for player, names in notes.items():
+        for name in names.split():
+            score.note(player, beat, name, beats, loud, 0)
 
 
-BEAT = 60 / 84
-CHORDS = [  # one bar of 3 beats each, as six plucked notes
-    "D3 A3 E4 F4 A4 E4", "Bb2 F3 D4 A4 D5 A4", "C3 G3 E4 G4 C5 G4", "A2 E3 C4 E4 G4 E4",
-    "D3 A3 F4 A4 C5 A4", "G2 D3 B3 D4 F4 D4", "Bb2 F3 C4 D4 F4 D4", "A2 E3 B3 D4 E4 C#4"]
-MELODY = [  # note, beats
-    ("A4", 1.5), ("C5", .5), ("E5", 1), ("D5", 2), ("F4", 1), ("G4", 1.5), ("A4", .5), ("C5", 1), ("E4", 3),
-    ("F5", 1.5), ("E5", .5), ("C5", 1), ("B4", 2), ("D5", 1), ("C5", 1), ("Bb4", 1), ("F4", 1), ("E4", 3)]
+def call(score, last):
+    """The opening of both pieces: a harp, and the horn over the strings. last: length of the final note."""
+    for i, name in enumerate("D3 A3 D4 F#4 A4 D5 E5 F#5 A5 D6".split()):
+        score.note("harp", i * .11, name, 4, 74 + 2 * i, 0)
+    chord(score, .3, last + 1.6, 84, strings="D3 A3 D4 F#4 A4", cellos="D2 A2", basses="D2")
+    chord(score, .3, last + 1.6, 70, choir="A3 D4 F#4")
+    score.line("horn", .5, f"A3:.5 D4:.5 E4:.5 A4:{last}", 92)
+    score.line("violins", .5, f"A4:.5 D5:.5 E5:.5 A5:{last}", 86)
+    score.note("timpani", 2, "D3", 2, 84)
+    score.note("celesta", 2, "A6", 2, 60)
 
-events = [((bar * 3 + n / 2) * BEAT, harp(note)) for bar, chord in enumerate(CHORDS) for n, note in enumerate(chord.split())]
-at = 0
-for note, beats in MELODY:
-    events.append((at * BEAT, ocarina(note, beats * BEAT * .94)))
-    at += beats
-save("consoles/wii/music.wav", play(events, 24 * BEAT, True), 1)
 
-jingle = [(i * .11, harp(n, .22)) for i, n in enumerate("D4 A4 E5 F5 A5 E6".split())]
-jingle += [(.66, ocarina("E5", .3)), (.98, ocarina("D5", .3)), (1.3, ocarina("A5", 1.0)), (1.3, harp("D3", .3)), (1.3, harp("A3", .2))]
-save("consoles/3ds/sound.wav", play(jingle, 2.9, False), 2)
+score = Score(120)  # the HOME Menu allows three seconds
+call(score, 2.6)
+save("consoles/3ds/sound.wav", level(score.record(2.9)), "-af", "afade=t=out:st=2.2:d=0.7", "-ar", "32000", "-c:a", "pcm_s16le")
+
+score = Score(120)
+call(score, 2.4)
+chord(score, 4.5, 2, 86, strings="Bb2 F3 D4 F4 Bb4", cellos="Bb2", basses="Bb1", choir="Bb3 D4 F4")
+score.line("horn", 4.5, "D4:1 F4:.5 G4:.5", 90)
+score.line("violins", 4.5, "D5:1 F5:.5 G5:.5", 86)
+chord(score, 6.5, 2, 90, strings="C3 G3 E4 G4 C5", cellos="C3", basses="C2", choir="C4 E4 G4")
+score.line("horn", 6.5, "E4:1 G4:.5 E4:.5", 94)
+score.line("violins", 6.5, "E5:1 G5:.5 E5:.5", 90)
+for i in range(10):
+    score.note("timpani", 7.25 + i / 8, "A2", .2, 40 + 5 * i, 0)
+for i, name in enumerate("A3 D4 F#4 A4 D5 F#5 A5 D6 F#6 A6".split()):
+    score.note("harp", 7.95 + i * .07, name, 4, 74 + 2 * i, 0)
+chord(score, 8.5, 5, 96, strings="D3 A3 D4 F#4 A4 D5", cellos="D2 A2", basses="D2", choir="A3 D4 F#4 A4", horn="F#4 A4", violins="F#5 D6")
+score.note("timpani", 8.5, "D3", 3, 100)
+score.note("celesta", 8.5, "D7", 3, 64)
+save("consoles/wii/sound.wav", level(score.record(7.5)), "-af", "afade=t=out:st=5.3:d=2.2", "-ar", "32000", "-c:a", "pcm_s16le")

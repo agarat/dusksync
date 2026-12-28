@@ -28,6 +28,9 @@ static uint32_t resolve(const char *host)
 }
 #else
 #include <arpa/inet.h>
+#ifdef __linux__
+#include <netdb.h>
+#endif
 #include <sys/socket.h>
 #include <unistd.h>
 #define NONBLOCK O_NONBLOCK
@@ -47,15 +50,24 @@ static uint64_t now_ms(void)
 	return t.tv_sec * 1000ull + t.tv_nsec / 1000000;
 }
 static void rest(void) { nanosleep(&(struct timespec){.tv_nsec = 10000000}, NULL); }
-static uint32_t resolve(const char *host) /* names are only for the Wii; the tests use this one */
+static uint32_t resolve(const char *host)
 {
-	return !strcmp(host, "localhost") ? INADDR_LOOPBACK : 0;
+#ifdef __linux__ /* the tests; on the Switch this code only sees addresses */
+	struct addrinfo hints = {.ai_family = AF_INET}, *found = NULL;
+	if (getaddrinfo(host, NULL, &hints, &found)) return 0;
+	uint32_t ip = ntohl(((struct sockaddr_in *)found->ai_addr)->sin_addr.s_addr);
+	freeaddrinfo(found);
+	return ip;
+#else
+	(void)host;
+	return 0;
+#endif
 }
 #endif
 
 #define CONNECT_MS 8000
 #define IDLE_MS 20000
-#define CHUNK 8192
+#define CHUNK 2048 /* libogc handles larger ones in parts, and loses data if one of them fails */
 #define MAX_REPLY (9u * 1024 * 1024)
 enum { AGAIN = -1, FAILED = -2 };
 
@@ -79,7 +91,16 @@ static int outcome(s32 result)
 
 static int plain_send(void *user, const unsigned char *data, size_t len)
 {
-	return outcome(net_send(((struct link *)user)->sock, data, len > CHUNK ? CHUNK : len, 0));
+	s32 sock = ((struct link *)user)->sock;
+#ifdef HW_RVL
+	/* Without blocking, libogc forgets the part already sent when the rest does not fit, and the data would repeat. */
+	net_fcntl(sock, F_SETFL, 0);
+	s32 sent = net_send(sock, data, len > CHUNK ? CHUNK : len, 0);
+	net_fcntl(sock, F_SETFL, NONBLOCK);
+	return outcome(sent);
+#else
+	return outcome(net_send(sock, data, len > CHUNK ? CHUNK : len, 0));
+#endif
 }
 
 static int plain_recv(void *user, unsigned char *data, size_t len)

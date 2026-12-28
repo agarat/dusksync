@@ -14,7 +14,7 @@
 
 #include "dolboot.h"
 #include "http.h"
-#include "music_pcm.h"
+#include "sound_pcm.h"
 #include "nincfg.h"
 #include "tls.h"
 
@@ -117,21 +117,6 @@ static u8 *load_from_device(const char *path, size_t *len)
 	return load(full, len);
 }
 
-static void music(bool on)
-{
-	static bool playing;
-	if (on == playing) return;
-	playing = on;
-	if (on) {
-		ASND_Init();
-		ASND_SetInfiniteVoice(0, VOICE_MONO_16BIT_LE, 32000, 0, (void *)music_pcm, music_pcm_size, 110, 110);
-		ASND_Pause(0);
-	} else {
-		ASND_StopVoice(0);
-		ASND_End();
-	}
-}
-
 static void play(void)
 {
 	char problem[96] = "", loader[64];
@@ -147,7 +132,7 @@ static void play(void)
 	bool direct = nincfg_autoboot(settings, settings_len, game);
 	printf("\n%s\n", text(direct ? T_OPENING : T_MENU));
 	if (!direct) sleep(3);
-	music(false);
+	ASND_End();
 	net_deinit();
 	WPAD_Shutdown();
 	fatUnmount(device);
@@ -211,10 +196,14 @@ int main(int argc, char **argv)
 
 	locate(argc ? argv[0] : NULL);
 	bool ready = prepare();
-	music(config.music || !ready);
+	if (ready && config.music) {
+		ASND_Init();
+		ASND_SetVoice(0, VOICE_STEREO_16BIT_LE, 32000, 0, (void *)sound_pcm, sound_pcm_size & ~31, 200, 200, NULL);
+		ASND_Pause(0);
+	}
 	for (int pressed = RETRY;; pressed = buttons()) {
 		if (pressed & EXIT) {
-			music(false);
+			ASND_End();
 			return 0;
 		}
 		if (pressed & PLAY) play();

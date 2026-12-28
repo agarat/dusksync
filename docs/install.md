@@ -66,7 +66,7 @@ Open **Dusksync** from the Homebrew Channel. After syncing, press A to play. Whe
 
 - If the last game opened in Nintendont was Twilight Princess, it starts directly. Otherwise its menu appears; choose the game there.
 - Cards of up to 8 MB (1019 blocks) work, including one shared by several games. Only this game's save changes.
-- `music = no` in `config.ini` turns off the music.
+- `music = no` in `config.ini` turns off the opening music.
 - If your card has another name, add `save = sd:/saves/name.raw` to `config.ini`.
 
 ### New 3DS and New 2DS XL
